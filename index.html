@@ -157,7 +157,7 @@
     </div>
   </div>
 
-  <!-- МОДАЛЬНОЕ ОКНО СМЕНЫ СВОЕГО PIN-КОДА (ДЛЯ КАССИРА И РУКОВОДИТЕЛЯ) -->
+  <!-- МОДАЛЬНОЕ ОКНО СМЕНЫ СВОЕГО PIN-КОДА -->
   <div id="changeOwnPinModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
     <div class="glass-panel rounded-3xl max-w-sm w-full p-6 space-y-4">
       <div class="flex justify-between items-center">
@@ -257,20 +257,20 @@
         </button>
       </div>
       <p class="text-xs text-stone-300 leading-relaxed">
-        Укажите <span class="text-white font-semibold">Project URL</span> и <span class="text-white font-semibold">anon public key</span> из проекта Supabase для связи планшета кассира и телефона Руководителя.
+        Укажите <span class="text-white font-semibold">Project URL</span> и <span class="text-white font-semibold">Anon Public Key</span> из Supabase для синхронизации планшета и телефона.
       </p>
       <div class="space-y-3">
         <div>
           <label class="block text-xs font-medium text-stone-300 mb-1.5">Project URL</label>
-          <input id="sbUrlInput" type="url" placeholder="https://xyzcompany.supabase.co" class="w-full glass-input rounded-2xl px-3.5 py-2.5 text-sm" />
+          <input id="sbUrlInput" type="url" value="https://cukiujlifwlgfljjavda.supabase.co" placeholder="https://cukiujlifwlgfljjavda.supabase.co" class="w-full glass-input rounded-2xl px-3.5 py-2.5 text-sm" />
         </div>
         <div>
           <label class="block text-xs font-medium text-stone-300 mb-1.5">Anon Public Key</label>
-          <input id="sbKeyInput" type="text" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full glass-input rounded-2xl px-3.5 py-2.5 text-sm" />
+          <input id="sbKeyInput" type="text" placeholder="Вставьте ключ (eyJ... или sb_publishable_...)" class="w-full glass-input rounded-2xl px-3.5 py-2.5 text-sm" />
         </div>
       </div>
       <div class="flex gap-2.5 pt-2">
-        <button onclick="saveCloudConfig()" class="flex-1 glass-btn-primary font-semibold py-2.5 rounded-2xl text-sm btn-press">Подключить</button>
+        <button id="btnConnectCloud" onclick="saveCloudConfig()" class="flex-1 glass-btn-primary font-semibold py-2.5 rounded-2xl text-sm btn-press">Подключить</button>
         <button onclick="clearCloudConfig()" class="px-4 py-2.5 glass-btn text-stone-200 rounded-2xl text-sm font-medium btn-press">Локально</button>
       </div>
     </div>
@@ -353,20 +353,17 @@
         </div>
 
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <!-- Колокольчик уведомлений (виден только Руководителю) -->
           <button id="btnBossNotifications" onclick="openNotificationsModal()" title="Уведомления о сменах" class="hidden glass-btn px-2.5 sm:px-3 py-2 rounded-xl text-xs font-medium text-amber-300 flex items-center gap-1.5 relative btn-press">
             <i data-lucide="bell" class="w-3.5 h-3.5"></i>
             <span class="hidden md:inline">События</span>
             <span id="unreadNotifBadge" class="hidden bg-amber-500 text-black text-[10px] font-extrabold px-1.5 py-0.2 rounded-full">0</span>
           </button>
 
-          <!-- Кнопка смены своего PIN-кода -->
           <button onclick="openChangeOwnPinModal()" title="Сменить свой PIN-код" class="glass-btn px-2.5 sm:px-3 py-2 rounded-xl text-xs font-medium text-amber-300 flex items-center gap-1.5 btn-press">
             <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
             <span class="hidden md:inline">Мой PIN</span>
           </button>
 
-          <!-- Кнопка корзины удалённых чеков -->
           <button onclick="openTrashModal()" title="Корзина удалённых чеков" class="glass-btn px-2.5 sm:px-3 py-2 rounded-xl text-xs font-medium text-stone-200 flex items-center gap-1.5 relative btn-press">
             <i data-lucide="trash-2" class="w-3.5 h-3.5 text-red-400"></i>
             <span class="hidden md:inline">Корзина</span>
@@ -394,7 +391,6 @@
       <!-- =================================================================== -->
       <section id="tab-pos" class="tab-section space-y-4">
 
-        <!-- БАННЕР СМЕНЫ КАССИРА -->
         <div class="glass-panel rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-amber-400 shrink-0">
@@ -410,7 +406,6 @@
           </button>
         </div>
 
-        <!-- ОТКРЫТЫЕ СТОЛЫ / НЕЗАКРЫТЫЕ ЧЕКИ -->
         <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="font-semibold text-sm sm:text-base text-amber-300 flex items-center gap-2">
@@ -428,10 +423,9 @@
           </div>
         </div>
 
-        <!-- ДВУХКОЛОНОЧНЫЙ БЛОК: КОНСТРУКТОР ПОЗИЦИИ + ТЕКУЩИЙ ЧЕК -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
 
-          <!-- ЛЕВАЯ КОЛОНКА: ДОБАВЛЕНИЕ ПОЗИЦИИ -->
+          <!-- ЛЕВАЯ КОЛОНКА -->
           <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-4">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
@@ -440,7 +434,6 @@
               </div>
             </div>
 
-            <!-- Выбор сорта -->
             <div>
               <label class="block text-xs font-medium text-stone-400 mb-1.5">Сорт чая</label>
               <select id="selectTea" onchange="recalcPreview()" class="w-full glass-input rounded-2xl px-3.5 py-3 text-sm font-medium">
@@ -448,7 +441,6 @@
               </select>
             </div>
 
-            <!-- Вес и быстрые граммовки -->
             <div class="space-y-2">
               <div class="flex justify-between items-center">
                 <label class="text-xs font-medium text-stone-400">Вес порции (граммов)</label>
@@ -464,7 +456,6 @@
               </div>
             </div>
 
-            <!-- Предрасчёт позиции -->
             <div id="liveCalcBox" class="glass-card-inner rounded-2xl p-3.5 text-xs sm:text-sm font-medium text-stone-300">
               Выберите сорт чая для расчёта стоимости
             </div>
@@ -475,10 +466,9 @@
             </button>
           </div>
 
-          <!-- ПРАВАЯ КОЛОНКА: ТЕКУЩИЙ ЧЕК, ТЕГИ, ПРОЛИВ, СКИДКА И НАЦЕНКА -->
+          <!-- ПРАВАЯ КОЛОНКА -->
           <div class="glass-panel rounded-3xl p-4 sm:p-5 flex flex-col justify-between space-y-4">
             <div class="space-y-3.5">
-              <!-- Заголовок и имя стола -->
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                   <i data-lucide="receipt" class="w-5 h-5 text-amber-400"></i>
@@ -487,7 +477,6 @@
                 <input id="tableNameInput" type="text" placeholder="Стол / Имя гостя" class="glass-input rounded-xl px-3 py-1.5 text-xs font-medium w-40" />
               </div>
 
-              <!-- ТЕГИ ЧЕКА: ПРОЛИВ / СТАКАН / РАЗВЕС -->
               <div class="space-y-2">
                 <div class="flex items-center justify-between">
                   <span class="text-xs font-medium text-stone-400">Тег формата чека:</span>
@@ -507,7 +496,6 @@
                     <span>Развес</span>
                   </button>
 
-                  <!-- КНОПКА ДОБАВЛЕНИЯ СОХРАНЁННОЙ ЦЕНЫ ПРОЛИВА (ДОЛГОЕ ЗАЖАТИЕ = НАСТРОЙКА) -->
                   <button
                     id="btnAddBrewFee"
                     onpointerdown="startBrewHold()"
@@ -522,16 +510,13 @@
                 </div>
               </div>
 
-              <!-- Список позиций в чеке -->
               <div id="cartItemsList" class="space-y-2 max-h-60 overflow-y-auto pr-0.5">
                 <div class="text-sm text-stone-500 text-center py-8">Позиции в чеке отсутствуют</div>
               </div>
             </div>
 
-            <!-- СКИДКА И НАЦЕНКА (%) НА ЧЕК -->
             <div class="space-y-3 border-t border-white/10 pt-3.5">
               <div class="grid grid-cols-2 gap-3">
-                <!-- Скидка (-) -->
                 <div class="glass-card-inner rounded-2xl p-2.5 space-y-1.5">
                   <div class="flex justify-between items-center">
                     <span class="text-[11px] font-medium text-amber-200">Скидка на чек (%)</span>
@@ -545,7 +530,6 @@
                   </div>
                 </div>
 
-                <!-- Процент / Наценка (+) -->
                 <div class="glass-card-inner rounded-2xl p-2.5 space-y-1.5">
                   <div class="flex justify-between items-center">
                     <span class="text-[11px] font-medium text-orange-300">Наценка / % к чеку</span>
@@ -560,7 +544,6 @@
                 </div>
               </div>
 
-              <!-- Детализация и Итого -->
               <div class="space-y-1">
                 <div id="cartSummaryBreakdown" class="text-[11px] text-stone-400 flex justify-between">
                   <span>Сумма позиций: 0 ₽</span>
@@ -572,7 +555,6 @@
                 </div>
               </div>
 
-              <!-- Способ оплаты -->
               <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-black/40 border border-white/10">
                 <button id="btnPayCash" onclick="setPayMethod('cash')" class="py-2 rounded-xl font-semibold text-xs sm:text-sm glass-btn-primary flex items-center justify-center gap-1.5">
                   <i data-lucide="banknote" class="w-4 h-4"></i>
@@ -584,7 +566,6 @@
                 </button>
               </div>
 
-              <!-- Кнопки закрытия или сохранения открытым -->
               <div class="grid grid-cols-2 gap-2.5">
                 <button onclick="saveAsOpenCheck()" class="glass-btn-amber font-semibold py-3 rounded-2xl text-xs sm:text-sm flex items-center justify-center gap-1.5 btn-press">
                   <i data-lucide="clock" class="w-4 h-4"></i>
@@ -607,7 +588,6 @@
           </div>
         </div>
 
-        <!-- ЗАКРЫТЫЕ ЧЕКИ ЗА СЕГОДНЯ -->
         <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="font-bold text-sm sm:text-base text-white flex items-center gap-2">
@@ -739,10 +719,8 @@
           <div id="bossTodaySub" class="text-xs sm:text-sm text-stone-300">Прибыль: 0 ₽ • Закрытых чеков: 0 • Ср. чек: 0 ₽</div>
         </div>
 
-        <!-- Разбивка по тегам (Пролив / Стакан / Развес) -->
         <div class="grid grid-cols-3 gap-3" id="bossTagStats"></div>
 
-        <!-- График за 7 дней -->
         <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3">
           <h2 class="font-bold text-base text-white">Динамика выручки за 7 дней</h2>
           <div id="bossChartBars" class="h-44 flex items-end justify-between gap-2.5 pt-6 pb-2 px-2 border-b border-white/10"></div>
@@ -771,7 +749,6 @@
       <!-- =================================================================== -->
       <section id="tab-settings" class="tab-section hidden space-y-4">
 
-        <!-- Форма добавления / редактирования сотрудника -->
         <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3.5">
           <div class="flex items-center justify-between">
             <h2 id="staffFormHeading" class="font-bold text-base sm:text-lg text-white flex items-center gap-2">
@@ -800,7 +777,6 @@
           </div>
         </div>
 
-        <!-- Список всех сотрудников и их PIN-кодов -->
         <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="font-bold text-base text-white flex items-center gap-2">
@@ -812,7 +788,6 @@
           <div id="staffListContainer" class="space-y-2.5"></div>
         </div>
 
-        <!-- Уведомления Руководителю (Push + Telegram) -->
         <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3.5">
           <div class="flex items-center justify-between">
             <h2 class="font-bold text-base text-white flex items-center gap-2">
@@ -849,7 +824,6 @@
           </div>
         </div>
 
-        <!-- Общие настройки точки -->
         <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3">
           <h2 class="font-bold text-base text-white flex items-center gap-2">
             <i data-lucide="sliders" class="w-5 h-5 text-amber-400"></i>
@@ -888,6 +862,8 @@
   <!-- ЛОГИКА ПРИЛОЖЕНИЯ -->
   <!-- ===================================================================== -->
   <script>
+    const DEFAULT_PROJECT_URL = "https://cukiujlifwlgfljjavda.supabase.co";
+
     const DEFAULT_USERS = [
       { id: "cashier_1", name: "Кассир Аня", role: "cashier", pin: "1111" },
       { id: "cashier_2", name: "Кассир Дима", role: "cashier", pin: "2222" },
@@ -906,7 +882,7 @@
     let realtimeChannel = null;
     let backgroundPollTimer = null;
 
-    let checkTag = "brew"; // brew | cup | weight
+    let checkTag = "brew";
     let defaultBrewFee = Number(localStorage.getItem("tea_default_brew_fee") || 150);
     let brewHoldTimer = null;
     let brewHoldTriggered = false;
@@ -1047,12 +1023,10 @@
         created_at: nowIso
       };
 
-      // Сохраняем локально
       const localNotifs = JSON.parse(localStorage.getItem("tea_notifications_v1") || "[]");
       localNotifs.unshift(notifObj);
       localStorage.setItem("tea_notifications_v1", JSON.stringify(localNotifs.slice(0, 50)));
 
-      // Дублируем в Supabase через служебную запись в tea_shifts (без изменения SQL-таблиц)
       if (sbClient) {
         try {
           await sbClient.from("tea_shifts").insert({
@@ -1060,12 +1034,9 @@
             opened_at: nowIso,
             status: "shift_notif"
           });
-        } catch (e) {
-          console.warn("Не удалось записать уведомление в облако:", e);
-        }
+        } catch (e) {}
       }
 
-      // Отправляем в Telegram, если настроен
       await sendTelegramShiftAlert(`${title}\n${message}`);
     }
 
@@ -1086,7 +1057,6 @@
         }
       }
 
-      // Если есть новое уведомление, которое мы ещё не озвучивали в этой сессии
       const lastAlertedId = sessionStorage.getItem("tea_last_alerted_notif_id") || "";
       if (unseen.length > 0 && unseen[0].id !== lastAlertedId) {
         const newest = unseen[0];
@@ -1147,14 +1117,12 @@
       stopBossRealtimeListener();
       if (!currentUser || currentUser.role !== "boss") return;
 
-      // Периодическая фоновая проверка каждые 12 секунд (надёжно работает даже без включённого Realtime в Supabase)
       backgroundPollTimer = setInterval(() => {
         if (currentUser && currentUser.role === "boss") {
           syncAllData(false);
         }
-      }, 12000);
+      }, 10000);
 
-      // Мгновенная подписка Supabase Realtime, если облако подключено
       if (sbClient) {
         try {
           realtimeChannel = sbClient
@@ -1166,9 +1134,7 @@
               syncAllData(false);
             })
             .subscribe();
-        } catch (e) {
-          console.warn("Realtime подписка недоступна, работает автообновление:", e);
-        }
+        } catch (e) {}
       }
     }
 
@@ -1198,9 +1164,7 @@
             return;
           }
         }
-      } catch (e) {
-        console.error(e);
-      }
+      } catch (e) {}
       state.users = JSON.parse(JSON.stringify(DEFAULT_USERS));
       saveUsersToStorage();
     }
@@ -1216,7 +1180,6 @@
       refreshIcons();
     }
 
-    // Смена своего PIN-кода (из шапки приложения)
     function openChangeOwnPinModal() {
       if (!currentUser) return;
       document.getElementById("ownPinUserName").textContent = currentUser.name;
@@ -1251,13 +1214,9 @@
       showToast(`Ваш новый PIN-код (${newPin}) сохранён`);
     }
 
-    // Управление сотрудниками во вкладке «Настройки» (Руководитель)
     function editStaffMember(id) {
       const u = state.users.find(x => String(x.id) === String(id));
-      if (!u) {
-        showToast("Сотрудник не найден", true);
-        return;
-      }
+      if (!u) return showToast("Сотрудник не найден", true);
       editingStaffId = String(u.id);
       const heading = document.getElementById("staffFormHeading");
       const nameIn = document.getElementById("staffNameIn");
@@ -1376,9 +1335,7 @@
             status: "staff_config"
           });
         }
-      } catch (e) {
-        console.warn("Не удалось синхронизировать список сотрудников в облако:", e);
-      }
+      } catch (e) {}
     }
 
     function renderSettingsTab() {
@@ -1430,7 +1387,7 @@
       const cloudTxt = document.getElementById("settingsCloudStatusText");
       if (cloudTxt) {
         cloudTxt.textContent = sbClient ? "Подключено к Supabase" : "Локальный режим (без облака)";
-        cloudTxt.className = sbClient ? "text-xs text-amber-300 mt-0.5 font-medium" : "text-xs text-stone-400 mt-0.5";
+        cloudTxt.className = sbClient ? "text-xs text-emerald-400 mt-0.5 font-medium" : "text-xs text-stone-400 mt-0.5";
       }
 
       const tgTokIn = document.getElementById("tgBotTokenIn");
@@ -1533,24 +1490,50 @@
     }
 
     // -----------------------------------------------------------------------
-    // ИНИЦИАЛИЗАЦИЯ ОБЛАКА (SUPABASE) И ЛОКАЛЬНОГО ХРАНИЛИЩА
+    // ИНИЦИАЛИЗАЦИЯ И ПРОВЕРКА ОБЛАКА (SUPABASE)
     // -----------------------------------------------------------------------
+    function setCloudBadgeConnected(isConnected) {
+      const badge = document.getElementById("syncBadge");
+      const settingsCloud = document.getElementById("settingsCloudStatusText");
+      if (isConnected) {
+        if (badge) {
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Облако Supabase подключено`;
+          badge.className = "inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-300 bg-emerald-500/15 border border-emerald-400/30 px-3 py-1 rounded-full";
+        }
+        if (settingsCloud) {
+          settingsCloud.textContent = "Подключено к Supabase";
+          settingsCloud.className = "text-xs text-emerald-400 mt-0.5 font-medium";
+        }
+      } else {
+        if (badge) {
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Локальный режим`;
+          badge.className = "inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-300 bg-amber-500/10 border border-amber-400/20 px-3 py-1 rounded-full";
+        }
+        if (settingsCloud) {
+          settingsCloud.textContent = "Локальный режим (без облака)";
+          settingsCloud.className = "text-xs text-stone-400 mt-0.5";
+        }
+      }
+    }
+
     function initCloud() {
       loadUsersFromStorage();
       renderLoginHints();
 
-      const url = localStorage.getItem("tea_sb_url") || "";
-      const key = localStorage.getItem("tea_sb_key") || "";
-      document.getElementById("sbUrlInput").value = url;
-      document.getElementById("sbKeyInput").value = key;
+      const savedUrl = (localStorage.getItem("tea_sb_url") || DEFAULT_PROJECT_URL).trim();
+      const savedKey = (localStorage.getItem("tea_sb_key") || "").trim();
+      document.getElementById("sbUrlInput").value = savedUrl;
+      document.getElementById("sbKeyInput").value = savedKey;
 
-      const badge = document.getElementById("syncBadge");
-      if (url && key && window.supabase) {
+      if (savedUrl && savedKey && window.supabase) {
         try {
-          sbClient = window.supabase.createClient(url, key);
-          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span> Облако Supabase подключено`;
-          badge.className = "inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-200 bg-amber-500/15 border border-amber-400/30 px-3 py-1 rounded-full";
-          sbClient.from("tea_shifts").select("*").eq("status", "staff_config").limit(1).then(({ data }) => {
+          sbClient = window.supabase.createClient(savedUrl, savedKey);
+          setCloudBadgeConnected(true);
+          sbClient.from("tea_shifts").select("*").eq("status", "staff_config").limit(1).then(({ data, error }) => {
+            if (error) {
+              console.warn("Ошибка проверки ключа Supabase:", error);
+              return;
+            }
             if (data && data.length > 0 && data[0].cashier_name) {
               try {
                 const cloudUsers = JSON.parse(data[0].cashier_name);
@@ -1564,44 +1547,74 @@
         } catch (e) {
           console.error(e);
           sbClient = null;
+          setCloudBadgeConnected(false);
         }
       } else {
         sbClient = null;
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Локальный режим`;
-        badge.className = "inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-300 bg-amber-500/10 border border-amber-400/20 px-3 py-1 rounded-full";
+        setCloudBadgeConnected(false);
       }
       updateBrewFeeButtonUI();
       refreshIcons();
     }
 
     function openCloudModal() {
+      const savedUrl = (localStorage.getItem("tea_sb_url") || DEFAULT_PROJECT_URL).trim();
+      const savedKey = (localStorage.getItem("tea_sb_key") || "").trim();
+      document.getElementById("sbUrlInput").value = savedUrl;
+      document.getElementById("sbKeyInput").value = savedKey;
       document.getElementById("cloudModal").classList.remove("hidden");
       refreshIcons();
     }
     function closeCloudModal() {
       document.getElementById("cloudModal").classList.add("hidden");
     }
-    function saveCloudConfig() {
+
+    async function saveCloudConfig() {
       const url = document.getElementById("sbUrlInput").value.trim();
       const key = document.getElementById("sbKeyInput").value.trim();
       if (!url || !key) return showToast("Заполните оба поля: URL и Anon Key", true);
-      localStorage.setItem("tea_sb_url", url);
-      localStorage.setItem("tea_sb_key", key);
-      initCloud();
-      closeCloudModal();
-      showToast("Облако подключено");
-      if (currentUser) {
-        syncAllData(true);
-        if (currentUser.role === "boss") startBossRealtimeListener();
+
+      const btn = document.getElementById("btnConnectCloud");
+      const origText = btn ? btn.textContent : "Подключить";
+      if (btn) btn.textContent = "Проверка...";
+
+      try {
+        const testClient = window.supabase.createClient(url, key);
+        const { error } = await testClient.from("tea_teas").select("id").limit(1);
+        if (error) {
+          if (btn) btn.textContent = origText;
+          return showToast("Ошибка ключа или URL: " + error.message, true);
+        }
+
+        localStorage.setItem("tea_sb_url", url);
+        localStorage.setItem("tea_sb_key", key);
+        sbClient = testClient;
+        setCloudBadgeConnected(true);
+        closeCloudModal();
+        showToast("Облако Supabase успешно подключено!");
+
+        if (currentUser) {
+          await syncAllData(false);
+          if (currentUser.role === "boss") startBossRealtimeListener();
+        }
+      } catch (e) {
+        showToast("Не удалось подключиться к Supabase", true);
+      } finally {
+        if (btn) btn.textContent = origText;
       }
     }
+
     function clearCloudConfig() {
       localStorage.removeItem("tea_sb_url");
       localStorage.removeItem("tea_sb_key");
-      initCloud();
+      sbClient = null;
+      setCloudBadgeConnected(false);
       closeCloudModal();
       showToast("Переключено в локальный режим");
-      if (currentUser) renderSettingsTab();
+      if (currentUser) {
+        loadLocalDemoData();
+        renderAllScreens();
+      }
     }
 
     function showToast(msg, isError = false) {
@@ -1658,6 +1671,7 @@
       currentUser = null;
       document.getElementById("appShell").classList.add("hidden");
       document.getElementById("loginScreen").classList.remove("hidden");
+      setCloudBadgeConnected(Boolean(sbClient));
       renderLoginHints();
       refreshIcons();
     }
@@ -1797,7 +1811,6 @@
           } catch (e) {}
         }
 
-        // Извлекаем облачные уведомления о сменах
         const notifRows = allShifts.filter(s => s.status === "shift_notif");
         const parsedNotifs = [];
         for (const nr of notifRows) {
@@ -1811,8 +1824,9 @@
         state.shifts = allShifts.filter(s => s.status !== "staff_config" && s.status !== "shift_notif");
         state.cashOps = opsRes.data || [];
 
+        setCloudBadgeConnected(true);
         renderAllScreens();
-        if (notify) showToast("Данные синхронизированы");
+        if (notify) showToast("Данные синхронизированы с облаком");
       } catch (err) {
         console.error(err);
         if (notify) showToast("Ошибка связи с Supabase", true);
@@ -1835,7 +1849,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // УПРАВЛЕНИЕ СМЕНАМИ КАССИРА (С ОТПРАВКОЙ УВЕДОМЛЕНИЯ РУКОВОДИТЕЛЮ)
+    // УПРАВЛЕНИЕ СМЕНАМИ КАССИРА
     // -----------------------------------------------------------------------
     function getActiveShift() {
       return state.shifts.find(s => s.status === "open");
@@ -1878,7 +1892,7 @@
         };
         if (sbClient) {
           const { error } = await sbClient.from("tea_shifts").insert(newShift);
-          if (error) return showToast("Ошибка открытия смены", true);
+          if (error) return showToast("Ошибка открытия смены: " + error.message, true);
           await dispatchShiftNotification("opened", currentUser.name);
           await syncAllData(false);
         } else {
@@ -1897,14 +1911,13 @@
           return;
         }
 
-        // Считаем итоги смены для уведомления Руководителю
         const shiftChecks = state.checks.filter(c => c.status === "closed" && c.created_at >= active.opened_at);
         const shiftSum = shiftChecks.reduce((s, c) => s + Number(c.total), 0);
         const summaryText = `Закрыто чеков: ${shiftChecks.length}, выручка за смену: ${shiftSum.toFixed(0)} ₽.`;
 
         if (sbClient) {
           const { error } = await sbClient.from("tea_shifts").update({ status: "closed", closed_at: nowIso }).eq("id", active.id);
-          if (error) return showToast("Ошибка закрытия смены", true);
+          if (error) return showToast("Ошибка закрытия смены: " + error.message, true);
           await dispatchShiftNotification("closed", active.cashier_name, summaryText);
           await syncAllData(false);
         } else {
