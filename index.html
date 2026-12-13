@@ -1,0 +1,2903 @@
+```html
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0a0605" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Чайная касса PRO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body {
+      background-color: #0a0605;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(180, 95, 45, 0.20) 0%, transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(120, 62, 32, 0.16) 0%, transparent 48%),
+        radial-gradient(circle at 50% 95%, rgba(78, 38, 20, 0.26) 0%, transparent 58%);
+      background-attachment: fixed;
+      color: #f7f1ec;
+      min-height: 100vh;
+    }
+
+    /* Тёплый шоколадный Liquid Glass */
+    .glass-panel {
+      background: linear-gradient(155deg, rgba(255, 232, 214, 0.075) 0%, rgba(255, 224, 200, 0.02) 100%);
+      backdrop-filter: blur(24px) saturate(145%);
+      -webkit-backdrop-filter: blur(24px) saturate(145%);
+      border: 1px solid rgba(255, 220, 192, 0.11);
+      box-shadow:
+        0 14px 40px -10px rgba(0, 0, 0, 0.82),
+        inset 0 1px 0 0 rgba(255, 226, 202, 0.16);
+    }
+
+    .glass-card-inner {
+      background: rgba(20, 12, 9, 0.62);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 218, 190, 0.08);
+      box-shadow: inset 0 1px 0 0 rgba(255, 224, 200, 0.06);
+    }
+
+    .glass-input {
+      background: rgba(8, 4, 3, 0.55);
+      border: 1px solid rgba(255, 216, 188, 0.12);
+      color: #f7f1ec;
+      transition: all 0.2s ease;
+    }
+    .glass-input:focus {
+      outline: none;
+      border-color: rgba(217, 138, 78, 0.65);
+      background: rgba(12, 6, 4, 0.75);
+      box-shadow: 0 0 0 3px rgba(194, 110, 56, 0.18);
+    }
+    .glass-input option {
+      background: #140b08;
+      color: #f7f1ec;
+    }
+
+    .glass-btn {
+      background: linear-gradient(180deg, rgba(255, 226, 204, 0.09) 0%, rgba(255, 220, 196, 0.03) 100%);
+      border: 1px solid rgba(255, 218, 190, 0.11);
+      box-shadow: inset 0 1px 0 rgba(255, 232, 214, 0.14), 0 4px 12px rgba(0, 0, 0, 0.4);
+      transition: all 0.18s ease;
+      user-select: none;
+    }
+    .glass-btn:hover { background: rgba(255, 224, 200, 0.14); }
+
+    .glass-btn-primary {
+      background: linear-gradient(135deg, rgba(194, 106, 52, 0.90) 0%, rgba(138, 68, 30, 0.95) 100%);
+      border: 1px solid rgba(253, 210, 174, 0.38);
+      box-shadow: inset 0 1px 0 rgba(255, 238, 222, 0.32), 0 8px 22px -4px rgba(180, 92, 42, 0.45);
+      color: #ffffff;
+      user-select: none;
+    }
+
+    .glass-btn-amber {
+      background: linear-gradient(135deg, rgba(217, 136, 46, 0.82) 0%, rgba(156, 82, 22, 0.90) 100%);
+      border: 1px solid rgba(253, 224, 178, 0.35);
+      box-shadow: inset 0 1px 0 rgba(255, 240, 218, 0.28), 0 8px 20px -4px rgba(217, 136, 46, 0.32);
+      color: #ffffff;
+      user-select: none;
+    }
+
+    .glass-btn-danger {
+      background: linear-gradient(135deg, rgba(220, 68, 58, 0.80) 0%, rgba(142, 32, 26, 0.90) 100%);
+      border: 1px solid rgba(252, 178, 170, 0.3);
+      box-shadow: inset 0 1px 0 rgba(255, 230, 226, 0.22), 0 8px 20px -4px rgba(220, 68, 58, 0.32);
+      color: #ffffff;
+      user-select: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .btn-press:active { transform: scale(0.96); }
+  </style>
+</head>
+<body class="flex flex-col antialiased selection:bg-amber-500/30 selection:text-amber-100">
+
+  <!-- УВЕДОМЛЕНИЯ (TOAST) -->
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl glass-panel text-white font-medium text-xs sm:text-sm flex items-center gap-2.5 transition-all max-w-[92vw]"></div>
+
+  <!-- МОДАЛЬНОЕ ОКНО ЖУРНАЛА УВЕДОМЛЕНИЙ ДЛЯ РУКОВОДИТЕЛЯ -->
+  <div id="notificationsModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-lg w-full p-5 sm:p-6 space-y-4 max-h-[85vh] flex flex-col">
+      <div class="flex justify-between items-center shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center text-amber-300">
+            <i data-lucide="bell" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">Уведомления о сменах</h3>
+            <p class="text-[11px] text-stone-400">История открытия и закрытия смен кассирами</p>
+          </div>
+        </div>
+        <button onclick="closeNotificationsModal()" class="text-stone-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="notificationsListContainer" class="space-y-2.5 overflow-y-auto flex-1 pr-1"></div>
+
+      <div class="flex justify-between items-center pt-2 border-t border-white/10 shrink-0">
+        <button onclick="requestBrowserPushPermission()" class="text-xs text-amber-300 hover:text-amber-200 font-medium py-1.5 px-2 flex items-center gap-1.5">
+          <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
+          <span>Включить системные Push</span>
+        </button>
+        <button onclick="closeNotificationsModal()" class="glass-btn px-5 py-2 rounded-xl text-xs font-semibold text-white btn-press">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ ДЕЙСТВИЯ -->
+  <div id="confirmModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-sm w-full p-6 space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-red-500/20 border border-red-400/30 flex items-center justify-center text-red-300 shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <h3 id="confirmTitle" class="text-base font-bold text-white">Подтверждение</h3>
+      </div>
+      <p id="confirmText" class="text-sm text-stone-300 leading-relaxed">Вы уверены?</p>
+      <div class="flex gap-2.5 pt-2">
+        <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-2xl glass-btn text-sm font-semibold text-stone-200 btn-press">Отмена</button>
+        <button id="confirmYesBtn" class="flex-1 py-2.5 rounded-2xl glass-btn-danger text-sm font-semibold btn-press">Подтвердить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО СМЕНЫ СВОЕГО PIN-КОДА (ДЛЯ КАССИРА И РУКОВОДИТЕЛЯ) -->
+  <div id="changeOwnPinModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-sm w-full p-6 space-y-4">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center text-amber-300">
+            <i data-lucide="key-round" class="w-5 h-5"></i>
+          </div>
+          <h3 class="text-base font-bold text-white">Сменить свой PIN-код</h3>
+        </div>
+        <button onclick="closeChangeOwnPinModal()" class="text-stone-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-stone-400 leading-relaxed">
+        Придумайте новый 4-значный PIN-код для входа в вашу учётную запись (<span id="ownPinUserName" class="text-white font-semibold"></span>).
+      </p>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-stone-300 mb-1">Новый PIN-код (4 цифры)</label>
+          <input id="newOwnPinInput" type="tel" maxlength="4" pattern="[0-9]*" inputmode="numeric" placeholder="Например: 4580" class="w-full glass-input rounded-2xl px-4 py-3 text-lg font-mono font-bold tracking-widest text-center text-white" />
+        </div>
+      </div>
+      <div class="flex gap-2.5 pt-1">
+        <button onclick="closeChangeOwnPinModal()" class="flex-1 py-2.5 rounded-2xl glass-btn text-sm font-semibold text-stone-300 btn-press">Отмена</button>
+        <button onclick="saveOwnPin()" class="flex-1 py-2.5 rounded-2xl glass-btn-primary text-sm font-semibold btn-press">Сохранить PIN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО НАСТРОЙКИ ЦЕНЫ ПРОЛИВА -->
+  <div id="brewFeeModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-sm w-full p-6 space-y-4">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center text-amber-300">
+            <i data-lucide="cup-soda" class="w-5 h-5"></i>
+          </div>
+          <h3 class="text-base font-bold text-white">Цена за пролив</h3>
+        </div>
+        <button onclick="closeBrewFeeModal()" class="text-stone-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-stone-400 leading-relaxed">
+        Укажите стандартную стоимость чайного места / пролива. Она сохранится и будет добавляться в чек одним нажатием.
+      </p>
+      <div>
+        <label class="block text-xs font-medium text-stone-300 mb-1.5">Стоимость пролива (₽)</label>
+        <input id="brewFeeInput" type="number" step="10" min="0" placeholder="150" class="w-full glass-input rounded-2xl px-4 py-3 text-lg font-bold text-white" />
+      </div>
+      <div class="flex gap-2.5 pt-1">
+        <button onclick="closeBrewFeeModal()" class="flex-1 py-2.5 rounded-2xl glass-btn text-sm font-semibold text-stone-300 btn-press">Отмена</button>
+        <button onclick="saveDefaultBrewFee()" class="flex-1 py-2.5 rounded-2xl glass-btn-primary text-sm font-semibold btn-press">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО КОРЗИНЫ УДАЛЁННЫХ ЧЕКОВ -->
+  <div id="trashModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-lg w-full p-5 sm:p-6 space-y-4 max-h-[85vh] flex flex-col">
+      <div class="flex justify-between items-center shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-red-500/20 border border-red-400/30 flex items-center justify-center text-red-300">
+            <i data-lucide="trash-2" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">Корзина удалённых чеков</h3>
+            <p class="text-[11px] text-stone-400">Можно восстановить любой ошибочно удалённый чек</p>
+          </div>
+        </div>
+        <button onclick="closeTrashModal()" class="text-stone-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="trashChecksList" class="space-y-2.5 overflow-y-auto flex-1 pr-1"></div>
+
+      <div class="flex justify-between items-center pt-2 border-t border-white/10 shrink-0">
+        <button onclick="emptyTrash()" class="text-xs text-red-400 hover:text-red-300 font-medium py-1.5 px-2">Очистить корзину навсегда</button>
+        <button onclick="closeTrashModal()" class="glass-btn px-5 py-2 rounded-xl text-xs font-semibold text-white btn-press">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО НАСТРОЙКИ SUPABASE -->
+  <div id="cloudModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-6 space-y-4">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center text-amber-300">
+            <i data-lucide="cloud" class="w-5 h-5"></i>
+          </div>
+          <h3 class="text-base font-bold text-white">Синхронизация Supabase</h3>
+        </div>
+        <button onclick="closeCloudModal()" class="text-stone-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-stone-300 leading-relaxed">
+        Укажите <span class="text-white font-semibold">Project URL</span> и <span class="text-white font-semibold">anon public key</span> из проекта Supabase для связи планшета кассира и телефона Руководителя.
+      </p>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-stone-300 mb-1.5">Project URL</label>
+          <input id="sbUrlInput" type="url" placeholder="https://xyzcompany.supabase.co" class="w-full glass-input rounded-2xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-stone-300 mb-1.5">Anon Public Key</label>
+          <input id="sbKeyInput" type="text" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full glass-input rounded-2xl px-3.5 py-2.5 text-sm" />
+        </div>
+      </div>
+      <div class="flex gap-2.5 pt-2">
+        <button onclick="saveCloudConfig()" class="flex-1 glass-btn-primary font-semibold py-2.5 rounded-2xl text-sm btn-press">Подключить</button>
+        <button onclick="clearCloudConfig()" class="px-4 py-2.5 glass-btn text-stone-200 rounded-2xl text-sm font-medium btn-press">Локально</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ЭКРАН ВХОДА ПО PIN-КОДУ -->
+  <!-- ===================================================================== -->
+  <div id="loginScreen" class="flex-1 flex flex-col items-center justify-center p-4">
+    <div class="glass-panel rounded-[32px] p-6 sm:p-8 max-w-sm w-full space-y-6">
+      <div class="text-center space-y-2">
+        <div class="w-16 h-16 rounded-3xl bg-gradient-to-br from-amber-500/25 to-orange-900/10 border border-amber-400/25 flex items-center justify-center mx-auto shadow-lg mb-3 text-amber-300">
+          <i data-lucide="leaf" class="w-8 h-8 stroke-[1.75]"></i>
+        </div>
+        <h1 class="text-2xl font-bold tracking-tight text-white">Чайная касса</h1>
+        <div>
+          <span id="syncBadge" class="inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-300 bg-amber-500/10 border border-amber-400/20 px-3 py-1 rounded-full">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Локальный режим
+          </span>
+        </div>
+      </div>
+
+      <!-- Индикатор PIN -->
+      <div class="space-y-2.5 py-1">
+        <div class="flex justify-center gap-4 py-2" id="pinDots">
+          <div class="w-3.5 h-3.5 rounded-full border border-amber-400/40 bg-white/5 transition-all"></div>
+          <div class="w-3.5 h-3.5 rounded-full border border-amber-400/40 bg-white/5 transition-all"></div>
+          <div class="w-3.5 h-3.5 rounded-full border border-amber-400/40 bg-white/5 transition-all"></div>
+          <div class="w-3.5 h-3.5 rounded-full border border-amber-400/40 bg-white/5 transition-all"></div>
+        </div>
+        <p class="text-center text-xs text-stone-400">Введите персональный PIN-код</p>
+      </div>
+
+      <!-- Стеклянная цифровая клавиатура -->
+      <div class="grid grid-cols-3 gap-3">
+        <button onclick="pressPin('1')" class="h-14 rounded-2xl glass-btn text-xl font-semibold text-white btn-press">1</button>
+        <button onclick="pressPin('2')" class="h-14 rounded-2xl glass-btn text-xl font-semibold text-white btn-press">2</button>
+        <button onclick="pressPin('3')" class="h-14 rounded-2xl glass-btn text-xl font-semibold text-white btn-press">3</button>
+        <button onclick="pressPin('4')" class="h-14 rounded-2xl glass-btn text-xl font-semibold text-white btn-press">4</button>
+        <button onclick="pressPin('5')" class="h-14 rounded-2xl glass-btn text-xl font-semibold text-white btn-press">5</button>
+        <button onclick="pressPin('6')" class="h-14 rounded-2xl glass-btn text-xl font-semibold text-white btn-press">6</button>
+        <button onclick="pressPin('7')" class="h-14 rounded-2xl glass-btn text-xl font-semibold text-white btn-press">7</button>
+        <button onclick="pressPin('8')" class="h-14 rounded-2xl glass-btn text-xl font-semibold text-white btn-press">8</button>
+        <button onclick="pressPin('9')" class="h-14 rounded-2xl glass-btn text-xl font-semibold text-white btn-press">9</button>
+        <button onclick="openCloudModal()" class="h-14 rounded-2xl glass-btn text-xs font-medium text-amber-300 flex flex-col items-center justify-center gap-1 btn-press">
+          <i data-lucide="cloud" class="w-4 h-4"></i>
+          <span>Облако</span>
+        </button>
+        <button onclick="pressPin('0')" class="h-14 rounded-2xl glass-btn text-xl font-semibold text-white btn-press">0</button>
+        <button onclick="clearPin()" class="h-14 rounded-2xl glass-btn text-red-400 flex items-center justify-center btn-press">
+          <i data-lucide="delete" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="loginHintBox" class="glass-card-inner rounded-2xl p-3 text-center text-[11px] text-stone-400">
+        Доступ только для авторизованных сотрудников
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ОСНОВНОЕ ПРИЛОЖЕНИЕ (ПОСЛЕ ВХОДА) -->
+  <!-- ===================================================================== -->
+  <div id="appShell" class="hidden flex-1 flex flex-col pb-24">
+
+    <!-- ВЕРХНЯЯ СТЕКЛЯННАЯ ШАПКА -->
+    <header class="glass-panel border-x-0 border-t-0 px-4 py-3 sticky top-0 z-30">
+      <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/25 flex items-center justify-center text-amber-300 shrink-0">
+            <i data-lucide="leaf" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="font-bold text-sm sm:text-base text-white leading-tight flex items-center gap-2">
+              <span id="headerUserName" class="truncate">Кассир</span>
+              <span id="headerRoleBadge" class="text-[10px] tracking-wider uppercase bg-amber-500/15 border border-amber-400/25 text-amber-300 px-2 py-0.5 rounded-full shrink-0">Смена</span>
+            </div>
+            <div id="headerShiftStatus" class="text-[11px] text-stone-400 mt-0.5 truncate">Проверка статуса смены...</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <!-- Колокольчик уведомлений (виден только Руководителю) -->
+          <button id="btnBossNotifications" onclick="openNotificationsModal()" title="Уведомления о сменах" class="hidden glass-btn px-2.5 sm:px-3 py-2 rounded-xl text-xs font-medium text-amber-300 flex items-center gap-1.5 relative btn-press">
+            <i data-lucide="bell" class="w-3.5 h-3.5"></i>
+            <span class="hidden md:inline">События</span>
+            <span id="unreadNotifBadge" class="hidden bg-amber-500 text-black text-[10px] font-extrabold px-1.5 py-0.2 rounded-full">0</span>
+          </button>
+
+          <!-- Кнопка смены своего PIN-кода -->
+          <button onclick="openChangeOwnPinModal()" title="Сменить свой PIN-код" class="glass-btn px-2.5 sm:px-3 py-2 rounded-xl text-xs font-medium text-amber-300 flex items-center gap-1.5 btn-press">
+            <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+            <span class="hidden md:inline">Мой PIN</span>
+          </button>
+
+          <!-- Кнопка корзины удалённых чеков -->
+          <button onclick="openTrashModal()" title="Корзина удалённых чеков" class="glass-btn px-2.5 sm:px-3 py-2 rounded-xl text-xs font-medium text-stone-200 flex items-center gap-1.5 relative btn-press">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5 text-red-400"></i>
+            <span class="hidden md:inline">Корзина</span>
+            <span id="trashBadgeCount" class="hidden bg-red-500/80 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">0</span>
+          </button>
+
+          <button onclick="syncAllData(true)" title="Обновить данные" class="glass-btn px-2.5 sm:px-3 py-2 rounded-xl text-xs font-medium text-stone-200 flex items-center gap-1.5 btn-press">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span class="hidden md:inline">Обновить</span>
+          </button>
+
+          <button onclick="logout()" class="glass-btn px-2.5 sm:px-3 py-2 rounded-xl text-xs font-medium text-red-300 flex items-center gap-1.5 btn-press">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span class="hidden md:inline">Выйти</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- КОНТЕЙНЕР ЭКРАНОВ -->
+    <main class="flex-1 max-w-6xl w-full mx-auto p-3 sm:p-5 space-y-4">
+
+      <!-- =================================================================== -->
+      <!-- ВКЛАДКА 1: КАССА И ОТКРЫТЫЕ СТОЛЫ (КАССИР) -->
+      <!-- =================================================================== -->
+      <section id="tab-pos" class="tab-section space-y-4">
+
+        <!-- БАННЕР СМЕНЫ КАССИРА -->
+        <div class="glass-panel rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-amber-400 shrink-0">
+              <i data-lucide="clock" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="text-xs text-stone-400 font-medium">Текущая кассовая смена</div>
+              <div id="cashierShiftInfo" class="font-semibold text-sm sm:text-base text-white mt-0.5">Смена закрыта</div>
+            </div>
+          </div>
+          <button id="btnToggleShift" onclick="toggleShift()" class="glass-btn-primary px-5 py-2.5 rounded-2xl font-semibold text-sm btn-press">
+            Открыть смену
+          </button>
+        </div>
+
+        <!-- ОТКРЫТЫЕ СТОЛЫ / НЕЗАКРЫТЫЕ ЧЕКИ -->
+        <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-semibold text-sm sm:text-base text-amber-300 flex items-center gap-2">
+              <i data-lucide="hourglass" class="w-4 h-4 text-amber-400"></i>
+              <span>Незакрытые столы / чеки</span>
+              <span id="openTablesCount" class="bg-amber-500/15 border border-amber-400/25 text-amber-300 text-xs px-2.5 py-0.5 rounded-full font-bold">0</span>
+            </h2>
+            <button onclick="startNewTable()" class="glass-btn text-xs text-amber-300 font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5 btn-press">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Новый стол</span>
+            </button>
+          </div>
+          <div id="openTablesList" class="flex gap-3 overflow-x-auto no-scrollbar pb-1">
+            <div class="text-xs text-stone-500 py-2">Нет открытых столов. Соберите заказ ниже и нажмите «Оставить открытым» или «Закрыть чек».</div>
+          </div>
+        </div>
+
+        <!-- ДВУХКОЛОНОЧНЫЙ БЛОК: КОНСТРУКТОР ПОЗИЦИИ + ТЕКУЩИЙ ЧЕК -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+          <!-- ЛЕВАЯ КОЛОНКА: ДОБАВЛЕНИЕ ПОЗИЦИИ -->
+          <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i data-lucide="plus-circle" class="w-5 h-5 text-amber-400"></i>
+                <h2 class="font-bold text-base sm:text-lg text-white">Добавить чай в чек</h2>
+              </div>
+            </div>
+
+            <!-- Выбор сорта -->
+            <div>
+              <label class="block text-xs font-medium text-stone-400 mb-1.5">Сорт чая</label>
+              <select id="selectTea" onchange="recalcPreview()" class="w-full glass-input rounded-2xl px-3.5 py-3 text-sm font-medium">
+                <option value="">Выберите сорт чая...</option>
+              </select>
+            </div>
+
+            <!-- Вес и быстрые граммовки -->
+            <div class="space-y-2">
+              <div class="flex justify-between items-center">
+                <label class="text-xs font-medium text-stone-400">Вес порции (граммов)</label>
+                <span class="text-[11px] text-stone-500">Быстрый выбор:</span>
+              </div>
+              <div class="grid grid-cols-7 gap-1.5">
+                <input id="inputGrams" type="number" step="0.5" value="10" oninput="recalcPreview()" class="col-span-2 glass-input rounded-xl px-2.5 py-2 text-sm font-bold text-center" />
+                <button onclick="setGrams(5)" class="py-2 glass-btn rounded-xl text-xs font-semibold text-stone-200 btn-press">5г</button>
+                <button onclick="setGrams(7)" class="py-2 glass-btn rounded-xl text-xs font-semibold text-stone-200 btn-press">7г</button>
+                <button onclick="setGrams(10)" class="py-2 glass-btn rounded-xl text-xs font-semibold text-stone-200 btn-press">10г</button>
+                <button onclick="setGrams(15)" class="py-2 glass-btn rounded-xl text-xs font-semibold text-stone-200 btn-press">15г</button>
+                <button onclick="setGrams(25)" class="py-2 glass-btn rounded-xl text-xs font-semibold text-stone-200 btn-press">25г</button>
+              </div>
+            </div>
+
+            <!-- Предрасчёт позиции -->
+            <div id="liveCalcBox" class="glass-card-inner rounded-2xl p-3.5 text-xs sm:text-sm font-medium text-stone-300">
+              Выберите сорт чая для расчёта стоимости
+            </div>
+
+            <button onclick="addToCart()" class="w-full glass-btn-primary font-semibold py-3.5 rounded-2xl text-sm flex items-center justify-center gap-2 btn-press">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Добавить чай в чек</span>
+            </button>
+          </div>
+
+          <!-- ПРАВАЯ КОЛОНКА: ТЕКУЩИЙ ЧЕК, ТЕГИ, ПРОЛИВ, СКИДКА И НАЦЕНКА -->
+          <div class="glass-panel rounded-3xl p-4 sm:p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-3.5">
+              <!-- Заголовок и имя стола -->
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="receipt" class="w-5 h-5 text-amber-400"></i>
+                  <h2 class="font-bold text-base sm:text-lg text-white" id="currentCheckTitle">Новый чек</h2>
+                </div>
+                <input id="tableNameInput" type="text" placeholder="Стол / Имя гостя" class="glass-input rounded-xl px-3 py-1.5 text-xs font-medium w-40" />
+              </div>
+
+              <!-- ТЕГИ ЧЕКА: ПРОЛИВ / СТАКАН / РАЗВЕС -->
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-medium text-stone-400">Тег формата чека:</span>
+                  <span class="text-[11px] text-stone-500">Зажмите цену пролива для изменения</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button id="tagBtn-brew" onclick="setCheckTag('brew')" class="px-3.5 py-2 rounded-xl text-xs font-semibold glass-btn-primary flex items-center gap-1.5 btn-press">
+                    <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+                    <span>Пролив</span>
+                  </button>
+                  <button id="tagBtn-cup" onclick="setCheckTag('cup')" class="px-3.5 py-2 rounded-xl text-xs font-semibold glass-btn text-stone-300 flex items-center gap-1.5 btn-press">
+                    <i data-lucide="coffee" class="w-3.5 h-3.5"></i>
+                    <span>Стакан</span>
+                  </button>
+                  <button id="tagBtn-weight" onclick="setCheckTag('weight')" class="px-3.5 py-2 rounded-xl text-xs font-semibold glass-btn text-stone-300 flex items-center gap-1.5 btn-press">
+                    <i data-lucide="scale" class="w-3.5 h-3.5"></i>
+                    <span>Развес</span>
+                  </button>
+
+                  <!-- КНОПКА ДОБАВЛЕНИЯ СОХРАНЁННОЙ ЦЕНЫ ПРОЛИВА (ДОЛГОЕ ЗАЖАТИЕ = НАСТРОЙКА) -->
+                  <button
+                    id="btnAddBrewFee"
+                    onpointerdown="startBrewHold()"
+                    onpointerup="endBrewHold()"
+                    onpointerleave="cancelBrewHold()"
+                    oncontextmenu="event.preventDefault(); openBrewFeeModal();"
+                    class="ml-auto px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-200 flex items-center gap-1.5 btn-press"
+                    title="Нажмите чтобы добавить в чек • Зажмите чтобы изменить цену">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                    <span id="brewFeeBtnLabel">Пролив +150 ₽</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Список позиций в чеке -->
+              <div id="cartItemsList" class="space-y-2 max-h-60 overflow-y-auto pr-0.5">
+                <div class="text-sm text-stone-500 text-center py-8">Позиции в чеке отсутствуют</div>
+              </div>
+            </div>
+
+            <!-- СКИДКА И НАЦЕНКА (%) НА ЧЕК -->
+            <div class="space-y-3 border-t border-white/10 pt-3.5">
+              <div class="grid grid-cols-2 gap-3">
+                <!-- Скидка (-) -->
+                <div class="glass-card-inner rounded-2xl p-2.5 space-y-1.5">
+                  <div class="flex justify-between items-center">
+                    <span class="text-[11px] font-medium text-amber-200">Скидка на чек (%)</span>
+                    <input id="checkDiscountInput" type="number" min="0" max="100" step="1" value="0" oninput="renderCart()" class="w-14 glass-input rounded-lg px-2 py-0.5 text-xs font-bold text-right text-amber-200" />
+                  </div>
+                  <div class="grid grid-cols-4 gap-1">
+                    <button onclick="setCheckDiscount(0)" class="py-1 glass-btn rounded-lg text-[10px] font-semibold text-stone-300">0%</button>
+                    <button onclick="setCheckDiscount(10)" class="py-1 glass-btn rounded-lg text-[10px] font-semibold text-stone-300">10%</button>
+                    <button onclick="setCheckDiscount(15)" class="py-1 glass-btn rounded-lg text-[10px] font-semibold text-stone-300">15%</button>
+                    <button onclick="setCheckDiscount(20)" class="py-1 glass-btn rounded-lg text-[10px] font-semibold text-stone-300">20%</button>
+                  </div>
+                </div>
+
+                <!-- Процент / Наценка (+) -->
+                <div class="glass-card-inner rounded-2xl p-2.5 space-y-1.5">
+                  <div class="flex justify-between items-center">
+                    <span class="text-[11px] font-medium text-orange-300">Наценка / % к чеку</span>
+                    <input id="checkMarkupInput" type="number" min="0" max="200" step="1" value="0" oninput="renderCart()" class="w-14 glass-input rounded-lg px-2 py-0.5 text-xs font-bold text-right text-orange-300" />
+                  </div>
+                  <div class="grid grid-cols-4 gap-1">
+                    <button onclick="setCheckMarkup(0)" class="py-1 glass-btn rounded-lg text-[10px] font-semibold text-stone-300">0%</button>
+                    <button onclick="setCheckMarkup(5)" class="py-1 glass-btn rounded-lg text-[10px] font-semibold text-stone-300">+5%</button>
+                    <button onclick="setCheckMarkup(10)" class="py-1 glass-btn rounded-lg text-[10px] font-semibold text-stone-300">+10%</button>
+                    <button onclick="setCheckMarkup(15)" class="py-1 glass-btn rounded-lg text-[10px] font-semibold text-stone-300">+15%</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Детализация и Итого -->
+              <div class="space-y-1">
+                <div id="cartSummaryBreakdown" class="text-[11px] text-stone-400 flex justify-between">
+                  <span>Сумма позиций: 0 ₽</span>
+                  <span></span>
+                </div>
+                <div class="flex justify-between items-baseline">
+                  <span class="text-xs font-medium text-stone-400">Итого к оплате</span>
+                  <span id="cartTotalLabel" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">0.00 ₽</span>
+                </div>
+              </div>
+
+              <!-- Способ оплаты -->
+              <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-black/40 border border-white/10">
+                <button id="btnPayCash" onclick="setPayMethod('cash')" class="py-2 rounded-xl font-semibold text-xs sm:text-sm glass-btn-primary flex items-center justify-center gap-1.5">
+                  <i data-lucide="banknote" class="w-4 h-4"></i>
+                  <span>Наличные</span>
+                </button>
+                <button id="btnPayCard" onclick="setPayMethod('card')" class="py-2 rounded-xl font-semibold text-xs sm:text-sm text-stone-400 flex items-center justify-center gap-1.5">
+                  <i data-lucide="credit-card" class="w-4 h-4"></i>
+                  <span>Карта</span>
+                </button>
+              </div>
+
+              <!-- Кнопки закрытия или сохранения открытым -->
+              <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="saveAsOpenCheck()" class="glass-btn-amber font-semibold py-3 rounded-2xl text-xs sm:text-sm flex items-center justify-center gap-1.5 btn-press">
+                  <i data-lucide="clock" class="w-4 h-4"></i>
+                  <span>Оставить открытым</span>
+                </button>
+                <button onclick="closeCurrentCheck()" class="glass-btn-primary font-semibold py-3 rounded-2xl text-xs sm:text-sm flex items-center justify-center gap-1.5 btn-press">
+                  <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                  <span>Закрыть чек</span>
+                </button>
+              </div>
+
+              <div class="flex items-center justify-between pt-0.5">
+                <button onclick="clearCurrentCheck()" class="text-xs text-stone-400 hover:text-white font-medium py-1">Очистить форму</button>
+                <button id="btnDeleteActiveOpenCheck" onclick="deleteLoadedOpenCheck()" class="hidden text-xs text-red-400 hover:text-red-300 font-medium py-1 flex items-center gap-1">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  <span>Удалить этот стол в корзину</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ЗАКРЫТЫЕ ЧЕКИ ЗА СЕГОДНЯ -->
+        <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-bold text-sm sm:text-base text-white flex items-center gap-2">
+              <i data-lucide="history" class="w-4 h-4 text-amber-400"></i>
+              <span>Закрытые чеки за сегодня</span>
+            </h2>
+            <span class="text-[11px] text-stone-500">Корзина справа удаляет чек</span>
+          </div>
+          <div id="todayClosedChecksList" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- ВКЛАДКА 2: СКЛАД / СОРТА ЧАЯ -->
+      <!-- =================================================================== -->
+      <section id="tab-teas" class="tab-section hidden space-y-4">
+        <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3.5">
+          <h2 id="teaFormHeading" class="font-bold text-base sm:text-lg text-white">Добавить или изменить сорт чая</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <input id="teaNameIn" type="text" placeholder="Название (напр. Да Хун Пао)" class="sm:col-span-2 glass-input rounded-2xl px-3.5 py-2.5 text-sm font-medium" />
+            <input id="teaCostIn" type="number" step="0.1" placeholder="Закупка (₽/г)" class="glass-input rounded-2xl px-3.5 py-2.5 text-sm" />
+            <input id="teaPriceIn" type="number" step="0.1" placeholder="Продажа (₽/г)" class="glass-input rounded-2xl px-3.5 py-2.5 text-sm" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input id="teaStockIn" type="number" step="1" placeholder="Остаток на складе (г)" class="glass-input rounded-2xl px-3.5 py-2.5 text-sm" />
+            <button onclick="saveTea()" class="glass-btn-primary font-semibold py-2.5 rounded-2xl text-sm flex items-center justify-center gap-1.5 btn-press">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              <span>Сохранить сорт</span>
+            </button>
+            <button onclick="resetTeaForm()" class="glass-btn text-stone-300 font-medium py-2.5 rounded-2xl text-sm btn-press">Сбросить</button>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3">
+          <h2 class="font-bold text-sm sm:text-base text-white">Ассортимент и остатки</h2>
+          <div id="teasStockList" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- ВКЛАДКА 3: МОНИТОР СМЕН И ОТКРЫТЫХ ЧЕКОВ (РУКОВОДИТЕЛЬ) -->
+      <!-- =================================================================== -->
+      <section id="tab-shifts" class="tab-section hidden space-y-4">
+        <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-bold text-base text-white flex items-center gap-2">
+              <i data-lucide="user-check" class="w-4 h-4 text-amber-400"></i>
+              <span>Активная смена на точке</span>
+            </h2>
+            <button onclick="openNotificationsModal()" class="text-xs text-amber-300 hover:text-amber-200 font-medium flex items-center gap-1">
+              <i data-lucide="bell" class="w-3.5 h-3.5"></i>
+              <span>Журнал уведомлений</span>
+            </button>
+          </div>
+          <div id="bossActiveShiftCard" class="p-4 rounded-2xl glass-card-inner text-sm">
+            Загрузка...
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3">
+          <div class="flex justify-between items-center">
+            <h2 class="font-bold text-base text-amber-300 flex items-center gap-2">
+              <i data-lucide="hourglass" class="w-4 h-4 text-amber-400"></i>
+              <span>Незакрытые столы сейчас</span>
+            </h2>
+            <span id="bossOpenChecksBadge" class="bg-amber-500/15 border border-amber-400/25 text-amber-300 font-semibold text-xs px-3 py-1 rounded-full">0 чеков</span>
+          </div>
+          <div id="bossOpenChecksList" class="space-y-2"></div>
+        </div>
+
+        <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3">
+          <h2 class="font-bold text-base text-white flex items-center gap-2">
+            <i data-lucide="calendar-clock" class="w-4 h-4 text-amber-400"></i>
+            <span>Журнал смен кассиров</span>
+          </h2>
+          <div id="bossShiftsHistoryList" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- ВКЛАДКА 4: ДЕНЬГИ И КАССОВЫЕ ОПЕРАЦИИ (РУКОВОДИТЕЛЬ) -->
+      <!-- =================================================================== -->
+      <section id="tab-money" class="tab-section hidden space-y-4">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="glass-panel p-4 rounded-3xl">
+            <div class="text-xs text-stone-400">Наличные в кассе</div>
+            <div id="moneyCashVal" class="text-xl font-extrabold text-white mt-1.5">0 ₽</div>
+          </div>
+          <div class="glass-panel p-4 rounded-3xl">
+            <div class="text-xs text-stone-400">Безнал (карта)</div>
+            <div id="moneyCardVal" class="text-xl font-extrabold text-white mt-1.5">0 ₽</div>
+          </div>
+          <div class="glass-panel p-4 rounded-3xl">
+            <div class="text-xs text-stone-400">Всего средств</div>
+            <div id="moneyTotalVal" class="text-xl font-extrabold text-amber-300 mt-1.5">0 ₽</div>
+          </div>
+          <div class="glass-panel p-4 rounded-3xl">
+            <div class="text-xs text-stone-400">Выручка сегодня</div>
+            <div id="moneyTodayRevVal" class="text-xl font-extrabold text-orange-300 mt-1.5">0 ₽</div>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3.5">
+          <h2 class="font-bold text-base text-white">Кассовая операция (наличные)</h2>
+          <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-black/40 border border-white/10">
+            <button id="btnOpDeposit" onclick="setCashOpType('deposit')" class="py-2.5 rounded-xl font-semibold text-xs sm:text-sm glass-btn-primary">Внесение (+)</button>
+            <button id="btnOpCollection" onclick="setCashOpType('collection')" class="py-2.5 rounded-xl font-semibold text-xs sm:text-sm text-stone-400">Инкассация (-)</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input id="opAmountIn" type="number" step="1" placeholder="Сумма (₽)" class="glass-input rounded-2xl px-3.5 py-2.5 text-sm font-bold" />
+            <input id="opCommentIn" type="text" placeholder="Комментарий (размен / забор выручки)" class="glass-input rounded-2xl px-3.5 py-2.5 text-sm" />
+            <button onclick="executeCashOp()" class="glass-btn-primary font-semibold py-2.5 rounded-2xl text-sm btn-press">Провести операцию</button>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3">
+          <h2 class="font-bold text-base text-white">Последние операции по кассе</h2>
+          <div id="cashOpsList" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- ВКЛАДКА 5: ДАШБОРД И ОТЧЁТЫ (РУКОВОДИТЕЛЬ) -->
+      <!-- =================================================================== -->
+      <section id="tab-boss" class="tab-section hidden space-y-4">
+        <div class="glass-panel rounded-3xl p-5 sm:p-6 bg-gradient-to-br from-amber-600/20 via-orange-900/10 to-transparent space-y-2">
+          <div class="text-xs uppercase tracking-widest text-amber-300 font-semibold">Выручка за сегодня</div>
+          <div id="bossTodayRev" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">0.00 ₽</div>
+          <div id="bossTodaySub" class="text-xs sm:text-sm text-stone-300">Прибыль: 0 ₽ • Закрытых чеков: 0 • Ср. чек: 0 ₽</div>
+        </div>
+
+        <!-- Разбивка по тегам (Пролив / Стакан / Развес) -->
+        <div class="grid grid-cols-3 gap-3" id="bossTagStats"></div>
+
+        <!-- График за 7 дней -->
+        <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3">
+          <h2 class="font-bold text-base text-white">Динамика выручки за 7 дней</h2>
+          <div id="bossChartBars" class="h-44 flex items-end justify-between gap-2.5 pt-6 pb-2 px-2 border-b border-white/10"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-2.5">
+            <h3 class="font-bold text-base text-white">Топ сортов по прибыли</h3>
+            <div id="bossTopTeas" class="text-sm space-y-2"></div>
+          </div>
+
+          <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-2.5">
+            <h3 class="font-bold text-base text-white">Контроль остатков на складе</h3>
+            <div id="bossStockAlerts" class="text-sm space-y-2"></div>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3">
+          <h3 class="font-bold text-base text-white">Все закрытые чеки за сегодня</h3>
+          <div id="bossTodayChecks" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- ВКЛАДКА 6: НАСТРОЙКИ ПРИЛОЖЕНИЯ И ПЕРСОНАЛ (РУКОВОДИТЕЛЬ) -->
+      <!-- =================================================================== -->
+      <section id="tab-settings" class="tab-section hidden space-y-4">
+
+        <!-- Форма добавления / редактирования сотрудника -->
+        <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h2 id="staffFormHeading" class="font-bold text-base sm:text-lg text-white flex items-center gap-2">
+              <i data-lucide="user-plus" class="w-5 h-5 text-amber-400"></i>
+              <span>Добавить нового кассира</span>
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input id="staffNameIn" type="text" placeholder="Имя сотрудника (напр. Кассир Максим)" class="glass-input rounded-2xl px-3.5 py-2.5 text-sm font-medium" />
+            <input id="staffPinIn" type="tel" maxlength="4" pattern="[0-9]*" inputmode="numeric" placeholder="PIN-код (4 цифры)" class="glass-input rounded-2xl px-3.5 py-2.5 text-sm font-mono font-bold tracking-widest" />
+            <select id="staffRoleIn" class="glass-input rounded-2xl px-3.5 py-2.5 text-sm font-medium">
+              <option value="cashier">Кассир</option>
+              <option value="boss">Руководитель</option>
+            </select>
+          </div>
+
+          <div class="flex flex-wrap gap-2.5">
+            <button onclick="saveStaffMember()" class="flex-1 sm:flex-none glass-btn-primary px-6 py-2.5 rounded-2xl text-sm font-semibold flex items-center justify-center gap-1.5 btn-press">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              <span>Сохранить сотрудника</span>
+            </button>
+            <button onclick="resetStaffForm()" class="glass-btn px-5 py-2.5 rounded-2xl text-sm font-medium text-stone-300 btn-press">
+              Сбросить
+            </button>
+          </div>
+        </div>
+
+        <!-- Список всех сотрудников и их PIN-кодов -->
+        <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-bold text-base text-white flex items-center gap-2">
+              <i data-lucide="users" class="w-5 h-5 text-amber-400"></i>
+              <span>Сотрудники и PIN-коды доступа</span>
+            </h2>
+            <span class="text-[11px] text-stone-400">Доступно только Руководителю</span>
+          </div>
+          <div id="staffListContainer" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Уведомления Руководителю (Push + Telegram) -->
+        <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h2 class="font-bold text-base text-white flex items-center gap-2">
+              <i data-lucide="bell-ring" class="w-5 h-5 text-amber-400"></i>
+              <span>Уведомления о сменах для Руководителя</span>
+            </h2>
+          </div>
+          <p class="text-xs text-stone-400 leading-relaxed">
+            Уведомления об открытии и закрытии смены автоматически приходят в это приложение (включая Push-уведомления на телефоне). Дополнительно можно указать Telegram-бота для дублирования сообщений в мессенджер.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="glass-card-inner rounded-2xl p-4 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-semibold text-white">Push-уведомления в браузере</div>
+                <div id="pushPermissionStatusText" class="text-xs text-stone-400 mt-0.5">Проверка статуса...</div>
+              </div>
+              <button onclick="requestBrowserPushPermission()" class="glass-btn-primary px-4 py-2 rounded-xl text-xs font-semibold btn-press">Включить</button>
+            </div>
+
+            <div class="glass-card-inner rounded-2xl p-4 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-semibold text-white">Тест уведомления</div>
+                <div class="text-xs text-stone-400 mt-0.5">Проверить звук и всплывающее окно</div>
+              </div>
+              <button onclick="triggerTestNotification()" class="glass-btn px-4 py-2 rounded-xl text-xs font-semibold text-amber-300 btn-press">Проверить</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <input id="tgBotTokenIn" type="text" placeholder="Telegram Bot Token (необязательно)" class="glass-input rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm" />
+            <input id="tgChatIdIn" type="text" placeholder="Telegram Chat ID (необязательно)" class="glass-input rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm" />
+            <button onclick="saveTelegramSettings()" class="glass-btn font-semibold py-2.5 rounded-2xl text-xs sm:text-sm text-amber-300 btn-press">Сохранить Telegram</button>
+          </div>
+        </div>
+
+        <!-- Общие настройки точки -->
+        <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3">
+          <h2 class="font-bold text-base text-white flex items-center gap-2">
+            <i data-lucide="sliders" class="w-5 h-5 text-amber-400"></i>
+            <span>Параметры кассы и облака</span>
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="glass-card-inner rounded-2xl p-4 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-semibold text-white">Стоимость пролива</div>
+                <div class="text-xs text-stone-400 mt-0.5">Текущая цена: <span id="settingsBrewFeeText" class="text-amber-300 font-bold">150 ₽</span></div>
+              </div>
+              <button onclick="openBrewFeeModal()" class="glass-btn px-4 py-2 rounded-xl text-xs font-semibold text-white btn-press">Изменить</button>
+            </div>
+
+            <div class="glass-card-inner rounded-2xl p-4 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-semibold text-white">Синхронизация Supabase</div>
+                <div id="settingsCloudStatusText" class="text-xs text-stone-400 mt-0.5">Локальный режим</div>
+              </div>
+              <button onclick="openCloudModal()" class="glass-btn px-4 py-2 rounded-xl text-xs font-semibold text-amber-300 btn-press">Настроить</button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- НИЖНЯЯ СТЕКЛЯННАЯ НАВИГАЦИОННАЯ ПАНЕЛЬ -->
+    <nav id="bottomNav" class="fixed bottom-3 inset-x-3 z-30 pointer-events-none">
+      <div id="navButtonsContainer" class="max-w-xl mx-auto glass-panel rounded-3xl flex justify-around p-1.5 pointer-events-auto"></div>
+    </nav>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ЛОГИКА ПРИЛОЖЕНИЯ -->
+  <!-- ===================================================================== -->
+  <script>
+    const DEFAULT_USERS = [
+      { id: "cashier_1", name: "Кассир Аня", role: "cashier", pin: "1111" },
+      { id: "cashier_2", name: "Кассир Дима", role: "cashier", pin: "2222" },
+      { id: "boss_1", name: "Руководитель", role: "boss", pin: "9999" }
+    ];
+
+    const TAG_LABELS = {
+      brew: "Пролив",
+      cup: "Стакан",
+      weight: "Развес"
+    };
+
+    let sbClient = null;
+    let currentUser = null;
+    let pinBuffer = "";
+    let realtimeChannel = null;
+    let backgroundPollTimer = null;
+
+    let checkTag = "brew"; // brew | cup | weight
+    let defaultBrewFee = Number(localStorage.getItem("tea_default_brew_fee") || 150);
+    let brewHoldTimer = null;
+    let brewHoldTriggered = false;
+
+    let payMethod = "cash";
+    let cashOpType = "deposit";
+    let editingTeaId = null;
+    let editingOpenCheckId = null;
+    let editingStaffId = null;
+    let cart = [];
+
+    let state = {
+      users: [],
+      teas: [],
+      checks: [],
+      shifts: [],
+      cashOps: [],
+      notifications: []
+    };
+
+    function refreshIcons() {
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    // -----------------------------------------------------------------------
+    // ЗВУК И СИСТЕМНЫЕ PUSH-УВЕДОМЛЕНИЯ ДЛЯ РУКОВОДИТЕЛЯ
+    // -----------------------------------------------------------------------
+    function playNotificationChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        [587.33, 880].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.14 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.36);
+        });
+      } catch (e) {}
+    }
+
+    function requestBrowserPushPermission() {
+      if (!("Notification" in window)) {
+        showToast("Ваш браузер не поддерживает системные Push-уведомления", true);
+        return;
+      }
+      Notification.requestPermission().then(perm => {
+        updatePushStatusUI();
+        if (perm === "granted") {
+          showToast("Системные Push-уведомления включены!");
+          sendBrowserNotification("Чайная касса PRO", "Уведомления об открытии и закрытии смен активированы.");
+        } else {
+          showToast("Разрешение на уведомления отклонено в настройках браузера", true);
+        }
+      });
+    }
+
+    function updatePushStatusUI() {
+      const el = document.getElementById("pushPermissionStatusText");
+      if (!el) return;
+      if (!("Notification" in window)) {
+        el.textContent = "Не поддерживается устройством";
+        return;
+      }
+      if (Notification.permission === "granted") {
+        el.textContent = "Разрешены (активны)";
+        el.className = "text-xs text-amber-300 mt-0.5 font-medium";
+      } else if (Notification.permission === "denied") {
+        el.textContent = "Заблокированы в настройках браузера";
+        el.className = "text-xs text-red-400 mt-0.5";
+      } else {
+        el.textContent = "Нажмите «Включить» для получения Push";
+        el.className = "text-xs text-stone-400 mt-0.5";
+      }
+    }
+
+    function sendBrowserNotification(title, body) {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      try {
+        new Notification(title, {
+          body,
+          tag: "tea-cashbox-shift-" + Date.now()
+        });
+      } catch (e) {}
+    }
+
+    async function sendTelegramShiftAlert(text) {
+      const token = (localStorage.getItem("tea_tg_token") || "").trim();
+      const chatId = (localStorage.getItem("tea_tg_chat_id") || "").trim();
+      if (!token || !chatId) return;
+      try {
+        await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: chatId,
+            text: `🍃 Чайная касса\n${text}`
+          })
+        });
+      } catch (e) {
+        console.warn("Ошибка отправки в Telegram:", e);
+      }
+    }
+
+    function saveTelegramSettings() {
+      const token = document.getElementById("tgBotTokenIn").value.trim();
+      const chatId = document.getElementById("tgChatIdIn").value.trim();
+      localStorage.setItem("tea_tg_token", token);
+      localStorage.setItem("tea_tg_chat_id", chatId);
+      showToast(token && chatId ? "Настройки Telegram сохранены" : "Данные Telegram очищены");
+    }
+
+    async function dispatchShiftNotification(eventType, cashierName, summaryText = "") {
+      const nowIso = new Date().toISOString();
+      const timeStr = new Date(nowIso).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+      const title = eventType === "opened"
+        ? `Смена открыта: ${cashierName}`
+        : `Смена закрыта: ${cashierName}`;
+      const message = eventType === "opened"
+        ? `${cashierName} открыл(а) кассовую смену в ${timeStr}.`
+        : `${cashierName} закрыл(а) кассовую смену в ${timeStr}. ${summaryText}`;
+
+      const notifObj = {
+        id: "notif_" + Date.now(),
+        event_type: eventType,
+        cashier_name: cashierName,
+        title,
+        message,
+        created_at: nowIso
+      };
+
+      // Сохраняем локально
+      const localNotifs = JSON.parse(localStorage.getItem("tea_notifications_v1") || "[]");
+      localNotifs.unshift(notifObj);
+      localStorage.setItem("tea_notifications_v1", JSON.stringify(localNotifs.slice(0, 50)));
+
+      // Дублируем в Supabase через служебную запись в tea_shifts (без изменения SQL-таблиц)
+      if (sbClient) {
+        try {
+          await sbClient.from("tea_shifts").insert({
+            cashier_name: JSON.stringify(notifObj),
+            opened_at: nowIso,
+            status: "shift_notif"
+          });
+        } catch (e) {
+          console.warn("Не удалось записать уведомление в облако:", e);
+        }
+      }
+
+      // Отправляем в Telegram, если настроен
+      await sendTelegramShiftAlert(`${title}\n${message}`);
+    }
+
+    function processIncomingNotifications(notifList) {
+      state.notifications = notifList;
+      if (!currentUser || currentUser.role !== "boss") return;
+
+      const lastSeenTime = localStorage.getItem("tea_boss_last_seen_notif") || "";
+      const unseen = notifList.filter(n => n.created_at > lastSeenTime);
+
+      const badge = document.getElementById("unreadNotifBadge");
+      if (badge) {
+        if (unseen.length > 0) {
+          badge.textContent = unseen.length;
+          badge.classList.remove("hidden");
+        } else {
+          badge.classList.add("hidden");
+        }
+      }
+
+      // Если есть новое уведомление, которое мы ещё не озвучивали в этой сессии
+      const lastAlertedId = sessionStorage.getItem("tea_last_alerted_notif_id") || "";
+      if (unseen.length > 0 && unseen[0].id !== lastAlertedId) {
+        const newest = unseen[0];
+        sessionStorage.setItem("tea_last_alerted_notif_id", newest.id);
+        playNotificationChime();
+        showToast(`${newest.title} — ${newest.message}`);
+        sendBrowserNotification(newest.title, newest.message);
+      }
+    }
+
+    function openNotificationsModal() {
+      if (state.notifications.length > 0) {
+        localStorage.setItem("tea_boss_last_seen_notif", state.notifications[0].created_at);
+      }
+      const badge = document.getElementById("unreadNotifBadge");
+      if (badge) badge.classList.add("hidden");
+
+      const box = document.getElementById("notificationsListContainer");
+      if (state.notifications.length === 0) {
+        box.innerHTML = `<div class="text-sm text-stone-500 text-center py-8">Уведомлений об открытии или закрытии смен пока нет.</div>`;
+      } else {
+        box.innerHTML = state.notifications.map(n => {
+          const isOpened = n.event_type === "opened";
+          const dtStr = new Date(n.created_at).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+          return `
+            <div class="p-3.5 rounded-2xl glass-card-inner flex items-start gap-3">
+              <div class="w-8 h-8 rounded-xl ${isOpened ? "bg-emerald-500/20 text-emerald-300 border-emerald-400/30" : "bg-amber-500/20 text-amber-300 border-amber-400/30"} border flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="${isOpened ? "play-circle" : "check-circle-2"}" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="font-semibold text-sm text-white flex justify-between items-center gap-2">
+                  <span>${n.title}</span>
+                  <span class="text-[11px] text-stone-400 font-normal shrink-0">${dtStr}</span>
+                </div>
+                <div class="text-xs text-stone-300 mt-1 leading-relaxed">${n.message}</div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("notificationsModal").classList.remove("hidden");
+      refreshIcons();
+    }
+
+    function closeNotificationsModal() {
+      document.getElementById("notificationsModal").classList.add("hidden");
+    }
+
+    async function triggerTestNotification() {
+      playNotificationChime();
+      showToast("Тестовое уведомление: Кассир Аня открыла смену");
+      sendBrowserNotification("Чайная касса PRO", "Тестовое уведомление: смена открыта.");
+      await sendTelegramShiftAlert("Тестовое уведомление от Чайной кассы PRO");
+    }
+
+    function startBossRealtimeListener() {
+      stopBossRealtimeListener();
+      if (!currentUser || currentUser.role !== "boss") return;
+
+      // Периодическая фоновая проверка каждые 12 секунд (надёжно работает даже без включённого Realtime в Supabase)
+      backgroundPollTimer = setInterval(() => {
+        if (currentUser && currentUser.role === "boss") {
+          syncAllData(false);
+        }
+      }, 12000);
+
+      // Мгновенная подписка Supabase Realtime, если облако подключено
+      if (sbClient) {
+        try {
+          realtimeChannel = sbClient
+            .channel("boss-shifts-watch")
+            .on("postgres_changes", { event: "*", schema: "public", table: "tea_shifts" }, () => {
+              syncAllData(false);
+            })
+            .on("postgres_changes", { event: "*", schema: "public", table: "tea_checks" }, () => {
+              syncAllData(false);
+            })
+            .subscribe();
+        } catch (e) {
+          console.warn("Realtime подписка недоступна, работает автообновление:", e);
+        }
+      }
+    }
+
+    function stopBossRealtimeListener() {
+      if (backgroundPollTimer) {
+        clearInterval(backgroundPollTimer);
+        backgroundPollTimer = null;
+      }
+      if (realtimeChannel && sbClient) {
+        try {
+          sbClient.removeChannel(realtimeChannel);
+        } catch (e) {}
+        realtimeChannel = null;
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // УПРАВЛЕНИЕ ПОЛЬЗОВАТЕЛЯМИ И PIN-КОДАМИ
+    // -----------------------------------------------------------------------
+    function loadUsersFromStorage() {
+      try {
+        const saved = localStorage.getItem("tea_users_v1");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            state.users = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      state.users = JSON.parse(JSON.stringify(DEFAULT_USERS));
+      saveUsersToStorage();
+    }
+
+    function saveUsersToStorage() {
+      localStorage.setItem("tea_users_v1", JSON.stringify(state.users));
+    }
+
+    function renderLoginHints() {
+      const box = document.getElementById("loginHintBox");
+      if (!box) return;
+      box.innerHTML = `<div class="flex items-center justify-center gap-1.5 text-stone-400"><i data-lucide="lock" class="w-3.5 h-3.5 text-amber-400"></i><span>Доступ только для сотрудников чайной</span></div>`;
+      refreshIcons();
+    }
+
+    // Смена своего PIN-кода (из шапки приложения)
+    function openChangeOwnPinModal() {
+      if (!currentUser) return;
+      document.getElementById("ownPinUserName").textContent = currentUser.name;
+      document.getElementById("newOwnPinInput").value = "";
+      document.getElementById("changeOwnPinModal").classList.remove("hidden");
+      refreshIcons();
+    }
+
+    function closeChangeOwnPinModal() {
+      document.getElementById("changeOwnPinModal").classList.add("hidden");
+    }
+
+    async function saveOwnPin() {
+      const newPin = document.getElementById("newOwnPinInput").value.trim();
+      if (!/^\d{4}$/.test(newPin)) {
+        return showToast("PIN-код должен состоять ровно из 4 цифр", true);
+      }
+      const duplicate = state.users.find(u => u.pin === newPin && String(u.id) !== String(currentUser.id));
+      if (duplicate) {
+        return showToast(`Этот PIN уже занят (${duplicate.name})`, true);
+      }
+
+      const target = state.users.find(u => String(u.id) === String(currentUser.id));
+      if (target) {
+        target.pin = newPin;
+        currentUser.pin = newPin;
+        saveUsersToStorage();
+        await syncUsersToCloud();
+      }
+      closeChangeOwnPinModal();
+      renderSettingsTab();
+      showToast(`Ваш новый PIN-код (${newPin}) сохранён`);
+    }
+
+    // Управление сотрудниками во вкладке «Настройки» (Руководитель)
+    function editStaffMember(id) {
+      const u = state.users.find(x => String(x.id) === String(id));
+      if (!u) {
+        showToast("Сотрудник не найден", true);
+        return;
+      }
+      editingStaffId = String(u.id);
+      const heading = document.getElementById("staffFormHeading");
+      const nameIn = document.getElementById("staffNameIn");
+      const pinIn = document.getElementById("staffPinIn");
+      const roleIn = document.getElementById("staffRoleIn");
+
+      if (heading) {
+        heading.innerHTML = `<i data-lucide="user-cog" class="w-5 h-5 text-amber-400"></i><span>Редактирование: ${u.name}</span>`;
+      }
+      if (nameIn) nameIn.value = u.name;
+      if (pinIn) pinIn.value = u.pin;
+      if (roleIn) roleIn.value = u.role;
+
+      const formCard = heading ? heading.closest(".glass-panel") : null;
+      if (formCard) {
+        formCard.scrollIntoView({ behavior: "smooth", block: "center" });
+        formCard.classList.add("ring-2", "ring-amber-400/60");
+        setTimeout(() => formCard.classList.remove("ring-2", "ring-amber-400/60"), 1500);
+      }
+      if (nameIn) nameIn.focus();
+      refreshIcons();
+      showToast(`Редактирование: ${u.name}`);
+    }
+
+    function resetStaffForm() {
+      editingStaffId = null;
+      document.getElementById("staffFormHeading").innerHTML = `<i data-lucide="user-plus" class="w-5 h-5 text-amber-400"></i><span>Добавить нового кассира</span>`;
+      document.getElementById("staffNameIn").value = "";
+      document.getElementById("staffPinIn").value = "";
+      document.getElementById("staffRoleIn").value = "cashier";
+      refreshIcons();
+    }
+
+    async function saveStaffMember() {
+      const name = document.getElementById("staffNameIn").value.trim();
+      const pin = document.getElementById("staffPinIn").value.trim();
+      const role = document.getElementById("staffRoleIn").value;
+
+      if (!name) return showToast("Введите имя сотрудника", true);
+      if (!/^\d{4}$/.test(pin)) return showToast("PIN-код должен состоять ровно из 4 цифр", true);
+
+      const duplicate = state.users.find(u => u.pin === pin && String(u.id) !== String(editingStaffId));
+      if (duplicate) {
+        return showToast(`PIN ${pin} уже используется (${duplicate.name})`, true);
+      }
+
+      if (editingStaffId) {
+        const target = state.users.find(u => String(u.id) === String(editingStaffId));
+        if (target) {
+          if (target.role === "boss" && role !== "boss") {
+            const bossesCount = state.users.filter(u => u.role === "boss").length;
+            if (bossesCount <= 1) {
+              return showToast("В системе должен оставаться хотя бы один Руководитель", true);
+            }
+          }
+          target.name = name;
+          target.pin = pin;
+          target.role = role;
+
+          if (currentUser && String(currentUser.id) === String(target.id)) {
+            currentUser.name = name;
+            currentUser.pin = pin;
+            document.getElementById("headerUserName").textContent = name;
+          }
+        }
+      } else {
+        state.users.push({
+          id: "user_" + Date.now(),
+          name,
+          role,
+          pin
+        });
+      }
+
+      saveUsersToStorage();
+      await syncUsersToCloud();
+      resetStaffForm();
+      renderSettingsTab();
+      showToast("Данные сотрудника сохранены");
+    }
+
+    function deleteStaffMember(id, name) {
+      const target = state.users.find(u => String(u.id) === String(id));
+      if (!target) return;
+      if (currentUser && String(currentUser.id) === String(id)) {
+        return showToast("Нельзя удалить свою текущую учётную запись", true);
+      }
+      if (target.role === "boss" && state.users.filter(u => u.role === "boss").length <= 1) {
+        return showToast("Нельзя удалить единственного Руководителя", true);
+      }
+
+      openConfirmModal(
+        "Удаление сотрудника",
+        `Удалить сотрудника «${name}» и заблокировать его PIN-код?`,
+        async () => {
+          state.users = state.users.filter(u => String(u.id) !== String(id));
+          saveUsersToStorage();
+          await syncUsersToCloud();
+          renderSettingsTab();
+          showToast("Сотрудник удалён");
+        }
+      );
+    }
+
+    async function syncUsersToCloud() {
+      if (!sbClient) return;
+      try {
+        const serialized = JSON.stringify(state.users);
+        const { data } = await sbClient.from("tea_shifts").select("*").eq("status", "staff_config").limit(1);
+        if (data && data.length > 0) {
+          await sbClient.from("tea_shifts").update({ cashier_name: serialized }).eq("id", data[0].id);
+        } else {
+          await sbClient.from("tea_shifts").insert({
+            cashier_name: serialized,
+            opened_at: new Date().toISOString(),
+            status: "staff_config"
+          });
+        }
+      } catch (e) {
+        console.warn("Не удалось синхронизировать список сотрудников в облако:", e);
+      }
+    }
+
+    function renderSettingsTab() {
+      const container = document.getElementById("staffListContainer");
+      if (!container) return;
+
+      container.innerHTML = state.users.map(u => {
+        const isBoss = u.role === "boss";
+        const isMe = currentUser && String(currentUser.id) === String(u.id);
+        return `
+          <div class="p-3.5 rounded-2xl glass-card-inner flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl ${isBoss ? "bg-amber-500/20 text-amber-300 border-amber-400/30" : "bg-white/5 text-stone-300 border-white/10"} border flex items-center justify-center shrink-0">
+                <i data-lucide="${isBoss ? "shield-check" : "user"}" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <div class="font-semibold text-sm text-white flex items-center gap-2">
+                  <span>${u.name}</span>
+                  <span class="text-[10px] px-2 py-0.5 rounded-full ${isBoss ? "bg-amber-500/15 text-amber-300 border border-amber-400/25" : "bg-white/5 text-stone-400"}">
+                    ${isBoss ? "Руководитель" : "Кассир"}
+                  </span>
+                  ${isMe ? `<span class="text-[10px] text-orange-300">(Вы)</span>` : ""}
+                </div>
+                <div class="text-xs text-stone-400 mt-0.5 flex items-center gap-1.5">
+                  <span>PIN-код:</span>
+                  <span class="font-mono font-bold text-amber-300 bg-black/40 px-2 py-0.5 rounded-md border border-white/10">${u.pin}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button onclick="editStaffMember('${u.id}')" class="p-2 glass-btn rounded-xl text-stone-300 hover:text-white flex items-center gap-1 text-xs font-medium btn-press" title="Изменить имя или PIN">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                <span>Изменить</span>
+              </button>
+              ${!isMe ? `
+                <button onclick="deleteStaffMember('${u.id}', '${u.name.replace(/'/g, "")}')" class="p-2 glass-btn rounded-xl text-red-400 hover:text-red-300 btn-press" title="Удалить сотрудника">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const brewTxt = document.getElementById("settingsBrewFeeText");
+      if (brewTxt) brewTxt.textContent = `${defaultBrewFee} ₽`;
+
+      const cloudTxt = document.getElementById("settingsCloudStatusText");
+      if (cloudTxt) {
+        cloudTxt.textContent = sbClient ? "Подключено к Supabase" : "Локальный режим (без облака)";
+        cloudTxt.className = sbClient ? "text-xs text-amber-300 mt-0.5 font-medium" : "text-xs text-stone-400 mt-0.5";
+      }
+
+      const tgTokIn = document.getElementById("tgBotTokenIn");
+      const tgChatIn = document.getElementById("tgChatIdIn");
+      if (tgTokIn) tgTokIn.value = localStorage.getItem("tea_tg_token") || "";
+      if (tgChatIn) tgChatIn.value = localStorage.getItem("tea_tg_chat_id") || "";
+
+      updatePushStatusUI();
+      refreshIcons();
+    }
+
+    // -----------------------------------------------------------------------
+    // КАСТОМНОЕ ОКНО ПОДТВЕРЖДЕНИЯ
+    // -----------------------------------------------------------------------
+    function openConfirmModal(title, text, onConfirm) {
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmText").textContent = text;
+      const btn = document.getElementById("confirmYesBtn");
+      btn.onclick = () => {
+        closeConfirmModal();
+        onConfirm();
+      };
+      document.getElementById("confirmModal").classList.remove("hidden");
+      refreshIcons();
+    }
+    function closeConfirmModal() {
+      document.getElementById("confirmModal").classList.add("hidden");
+    }
+
+    // -----------------------------------------------------------------------
+    // ДОЛГОЕ НАЖАТИЕ ДЛЯ НАСТРОЙКИ ЦЕНЫ ПРОЛИВА
+    // -----------------------------------------------------------------------
+    function updateBrewFeeButtonUI() {
+      const lbl = document.getElementById("brewFeeBtnLabel");
+      if (lbl) lbl.textContent = `Пролив +${defaultBrewFee} ₽`;
+      const settingsTxt = document.getElementById("settingsBrewFeeText");
+      if (settingsTxt) settingsTxt.textContent = `${defaultBrewFee} ₽`;
+    }
+
+    function startBrewHold() {
+      brewHoldTriggered = false;
+      brewHoldTimer = setTimeout(() => {
+        brewHoldTriggered = true;
+        openBrewFeeModal();
+      }, 550);
+    }
+
+    function endBrewHold() {
+      if (brewHoldTimer) {
+        clearTimeout(brewHoldTimer);
+        brewHoldTimer = null;
+      }
+      if (!brewHoldTriggered) {
+        addBrewFeePosition();
+      }
+    }
+
+    function cancelBrewHold() {
+      if (brewHoldTimer) {
+        clearTimeout(brewHoldTimer);
+        brewHoldTimer = null;
+      }
+    }
+
+    function openBrewFeeModal() {
+      document.getElementById("brewFeeInput").value = defaultBrewFee;
+      document.getElementById("brewFeeModal").classList.remove("hidden");
+      refreshIcons();
+    }
+
+    function closeBrewFeeModal() {
+      document.getElementById("brewFeeModal").classList.add("hidden");
+    }
+
+    function saveDefaultBrewFee() {
+      const val = parseFloat(document.getElementById("brewFeeInput").value);
+      if (isNaN(val) || val < 0) {
+        return showToast("Введите корректную сумму", true);
+      }
+      defaultBrewFee = val;
+      localStorage.setItem("tea_default_brew_fee", String(val));
+      updateBrewFeeButtonUI();
+      closeBrewFeeModal();
+      showToast(`Цена пролива сохранена: ${val} ₽`);
+    }
+
+    function addBrewFeePosition() {
+      setCheckTag("brew");
+      cart.push({
+        is_fee: true,
+        tea_id: null,
+        tea_name: "Пролив (чайное место)",
+        grams: 0,
+        price_per_gram: defaultBrewFee,
+        total: defaultBrewFee,
+        cost: 0
+      });
+      renderCart();
+      showToast(`Добавлен пролив +${defaultBrewFee} ₽`);
+    }
+
+    // -----------------------------------------------------------------------
+    // ИНИЦИАЛИЗАЦИЯ ОБЛАКА (SUPABASE) И ЛОКАЛЬНОГО ХРАНИЛИЩА
+    // -----------------------------------------------------------------------
+    function initCloud() {
+      loadUsersFromStorage();
+      renderLoginHints();
+
+      const url = localStorage.getItem("tea_sb_url") || "";
+      const key = localStorage.getItem("tea_sb_key") || "";
+      document.getElementById("sbUrlInput").value = url;
+      document.getElementById("sbKeyInput").value = key;
+
+      const badge = document.getElementById("syncBadge");
+      if (url && key && window.supabase) {
+        try {
+          sbClient = window.supabase.createClient(url, key);
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span> Облако Supabase подключено`;
+          badge.className = "inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-200 bg-amber-500/15 border border-amber-400/30 px-3 py-1 rounded-full";
+          sbClient.from("tea_shifts").select("*").eq("status", "staff_config").limit(1).then(({ data }) => {
+            if (data && data.length > 0 && data[0].cashier_name) {
+              try {
+                const cloudUsers = JSON.parse(data[0].cashier_name);
+                if (Array.isArray(cloudUsers) && cloudUsers.length > 0) {
+                  state.users = cloudUsers;
+                  saveUsersToStorage();
+                }
+              } catch (e) {}
+            }
+          });
+        } catch (e) {
+          console.error(e);
+          sbClient = null;
+        }
+      } else {
+        sbClient = null;
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Локальный режим`;
+        badge.className = "inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-300 bg-amber-500/10 border border-amber-400/20 px-3 py-1 rounded-full";
+      }
+      updateBrewFeeButtonUI();
+      refreshIcons();
+    }
+
+    function openCloudModal() {
+      document.getElementById("cloudModal").classList.remove("hidden");
+      refreshIcons();
+    }
+    function closeCloudModal() {
+      document.getElementById("cloudModal").classList.add("hidden");
+    }
+    function saveCloudConfig() {
+      const url = document.getElementById("sbUrlInput").value.trim();
+      const key = document.getElementById("sbKeyInput").value.trim();
+      if (!url || !key) return showToast("Заполните оба поля: URL и Anon Key", true);
+      localStorage.setItem("tea_sb_url", url);
+      localStorage.setItem("tea_sb_key", key);
+      initCloud();
+      closeCloudModal();
+      showToast("Облако подключено");
+      if (currentUser) {
+        syncAllData(true);
+        if (currentUser.role === "boss") startBossRealtimeListener();
+      }
+    }
+    function clearCloudConfig() {
+      localStorage.removeItem("tea_sb_url");
+      localStorage.removeItem("tea_sb_key");
+      initCloud();
+      closeCloudModal();
+      showToast("Переключено в локальный режим");
+      if (currentUser) renderSettingsTab();
+    }
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById("toast");
+      const iconName = isError ? "alert-circle" : "bell-ring";
+      const borderClass = isError ? "border-red-400/40 text-red-100" : "border-amber-400/40 text-amber-50";
+      el.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0 ${isError ? "text-red-400" : "text-amber-300"}"></i><span class="truncate">${msg}</span>`;
+      el.className = `fixed top-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl glass-panel font-medium text-xs sm:text-sm flex items-center gap-2.5 transition-all max-w-[92vw] ${borderClass}`;
+      el.classList.remove("hidden");
+      refreshIcons();
+      setTimeout(() => el.classList.add("hidden"), 3600);
+    }
+
+    // -----------------------------------------------------------------------
+    // АВТОРИЗАЦИЯ ПО PIN-КОДУ
+    // -----------------------------------------------------------------------
+    function pressPin(digit) {
+      if (pinBuffer.length >= 4) return;
+      pinBuffer += digit;
+      updatePinDots();
+      if (pinBuffer.length === 4) {
+        setTimeout(() => {
+          const user = state.users.find(u => u.pin === pinBuffer);
+          if (user) {
+            currentUser = { ...user };
+            pinBuffer = "";
+            updatePinDots();
+            enterApp();
+          } else {
+            showToast("Неверный PIN-код", true);
+            pinBuffer = "";
+            updatePinDots();
+          }
+        }, 120);
+      }
+    }
+
+    function clearPin() {
+      pinBuffer = pinBuffer.slice(0, -1);
+      updatePinDots();
+    }
+
+    function updatePinDots() {
+      const dots = document.getElementById("pinDots").children;
+      for (let i = 0; i < 4; i++) {
+        dots[i].className = i < pinBuffer.length
+          ? "w-3.5 h-3.5 rounded-full bg-amber-400 border border-amber-200 shadow-[0_0_12px_rgba(245,158,11,0.85)] scale-110 transition-all"
+          : "w-3.5 h-3.5 rounded-full border border-amber-400/40 bg-white/5 transition-all";
+      }
+    }
+
+    function logout() {
+      stopBossRealtimeListener();
+      currentUser = null;
+      document.getElementById("appShell").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+      renderLoginHints();
+      refreshIcons();
+    }
+
+    async function enterApp() {
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("appShell").classList.remove("hidden");
+      document.getElementById("headerUserName").textContent = currentUser.name;
+      document.getElementById("headerRoleBadge").textContent = currentUser.role === "boss" ? "Руководитель" : "Кассир";
+
+      const notifBtn = document.getElementById("btnBossNotifications");
+      if (notifBtn) {
+        if (currentUser.role === "boss") {
+          notifBtn.classList.remove("hidden");
+        } else {
+          notifBtn.classList.add("hidden");
+        }
+      }
+
+      buildBottomNav();
+      await syncAllData(false);
+
+      if (currentUser.role === "cashier") {
+        switchTab("pos");
+      } else {
+        switchTab("shifts");
+        startBossRealtimeListener();
+      }
+    }
+
+    function buildBottomNav() {
+      const container = document.getElementById("navButtonsContainer");
+      const tabs = currentUser.role === "cashier"
+        ? [
+            { id: "pos", icon: "receipt", label: "Касса" },
+            { id: "teas", icon: "leaf", label: "Сорта чая" }
+          ]
+        : [
+            { id: "shifts", icon: "clock", label: "Смены" },
+            { id: "money", icon: "wallet", label: "Деньги" },
+            { id: "boss", icon: "bar-chart-3", label: "Отчёты" },
+            { id: "teas", icon: "leaf", label: "Склад" },
+            { id: "settings", icon: "settings", label: "Настройки" }
+          ];
+
+      container.innerHTML = tabs.map(t => `
+        <button onclick="switchTab('${t.id}')" id="nav-btn-${t.id}" class="flex-1 flex flex-col items-center py-2 rounded-2xl text-stone-400 hover:text-white transition">
+          <i data-lucide="${t.icon}" class="w-5 h-5"></i>
+          <span class="text-[10px] sm:text-[11px] font-semibold mt-1">${t.label}</span>
+        </button>
+      `).join("");
+      refreshIcons();
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-section").forEach(el => el.classList.add("hidden"));
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) target.classList.remove("hidden");
+
+      document.querySelectorAll("#navButtonsContainer button").forEach(btn => {
+        btn.classList.remove("bg-amber-500/20", "text-amber-200", "border", "border-amber-400/35");
+        btn.classList.add("text-stone-400");
+      });
+      const activeBtn = document.getElementById(`nav-btn-${tabId}`);
+      if (activeBtn) {
+        activeBtn.classList.remove("text-stone-400");
+        activeBtn.classList.add("bg-amber-500/20", "text-amber-200", "border", "border-amber-400/35");
+      }
+
+      renderAllScreens();
+    }
+
+    // -----------------------------------------------------------------------
+    // СИНХРОНИЗАЦИЯ ДАННЫХ (SUPABASE ИЛИ LOCALSTORAGE)
+    // -----------------------------------------------------------------------
+    function loadLocalDemoData() {
+      const raw = localStorage.getItem("tea_local_db_v3");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        state.teas = parsed.teas || [];
+        state.checks = parsed.checks || [];
+        state.shifts = parsed.shifts || [];
+        state.cashOps = parsed.cashOps || [];
+      } else {
+        state.teas = [
+          { id: 1, name: "Да Хун Пао", cost: 8, price: 25, stock: 350 },
+          { id: 2, name: "Те Гуань Инь", cost: 6.5, price: 20, stock: 420 },
+          { id: 3, name: "Шу Пуэр (Дворцовый)", cost: 5, price: 18, stock: 500 }
+        ];
+        state.checks = [];
+        state.shifts = [];
+        state.cashOps = [];
+        saveLocalData();
+      }
+      const localNotifs = JSON.parse(localStorage.getItem("tea_notifications_v1") || "[]");
+      processIncomingNotifications(localNotifs);
+    }
+
+    function saveLocalData() {
+      localStorage.setItem("tea_local_db_v3", JSON.stringify({
+        teas: state.teas,
+        checks: state.checks,
+        shifts: state.shifts,
+        cashOps: state.cashOps
+      }));
+    }
+
+    async function syncAllData(notify = false) {
+      if (!sbClient) {
+        loadLocalDemoData();
+        renderAllScreens();
+        if (notify) showToast("Локальные данные обновлены");
+        return;
+      }
+
+      try {
+        const [teasRes, checksRes, shiftsRes, opsRes] = await Promise.all([
+          sbClient.from("tea_teas").select("*").order("name"),
+          sbClient.from("tea_checks").select("*").order("id", { ascending: false }).limit(250),
+          sbClient.from("tea_shifts").select("*").order("id", { ascending: false }).limit(80),
+          sbClient.from("tea_cash_ops").select("*").order("id", { ascending: false }).limit(60)
+        ]);
+
+        if (teasRes.error) throw teasRes.error;
+        state.teas = teasRes.data || [];
+        state.checks = checksRes.data || [];
+
+        const allShifts = shiftsRes.data || [];
+        const cfgRow = allShifts.find(s => s.status === "staff_config");
+        if (cfgRow && cfgRow.cashier_name) {
+          try {
+            const cloudUsers = JSON.parse(cfgRow.cashier_name);
+            if (Array.isArray(cloudUsers) && cloudUsers.length > 0) {
+              state.users = cloudUsers;
+              saveUsersToStorage();
+            }
+          } catch (e) {}
+        }
+
+        // Извлекаем облачные уведомления о сменах
+        const notifRows = allShifts.filter(s => s.status === "shift_notif");
+        const parsedNotifs = [];
+        for (const nr of notifRows) {
+          try {
+            const obj = JSON.parse(nr.cashier_name);
+            if (obj && obj.title) parsedNotifs.push(obj);
+          } catch (e) {}
+        }
+        processIncomingNotifications(parsedNotifs);
+
+        state.shifts = allShifts.filter(s => s.status !== "staff_config" && s.status !== "shift_notif");
+        state.cashOps = opsRes.data || [];
+
+        renderAllScreens();
+        if (notify) showToast("Данные синхронизированы");
+      } catch (err) {
+        console.error(err);
+        if (notify) showToast("Ошибка связи с Supabase", true);
+      }
+    }
+
+    function renderAllScreens() {
+      updateShiftHeader();
+      updateTrashBadge();
+      renderTeaSelect();
+      renderOpenTables();
+      renderCart();
+      renderTodayClosedChecks();
+      renderTeasStock();
+      renderBossShiftsTab();
+      renderMoneyTab();
+      renderBossDashboard();
+      renderSettingsTab();
+      refreshIcons();
+    }
+
+    // -----------------------------------------------------------------------
+    // УПРАВЛЕНИЕ СМЕНАМИ КАССИРА (С ОТПРАВКОЙ УВЕДОМЛЕНИЯ РУКОВОДИТЕЛЮ)
+    // -----------------------------------------------------------------------
+    function getActiveShift() {
+      return state.shifts.find(s => s.status === "open");
+    }
+
+    function updateShiftHeader() {
+      const active = getActiveShift();
+      const hdrStatus = document.getElementById("headerShiftStatus");
+      const infoEl = document.getElementById("cashierShiftInfo");
+      const btnToggle = document.getElementById("btnToggleShift");
+
+      if (active) {
+        const timeStr = new Date(active.opened_at).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+        hdrStatus.innerHTML = `<span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400 mr-1"></span>Смена открыта: ${active.cashier_name} (с ${timeStr})`;
+        if (infoEl) infoEl.textContent = `Открыта с ${timeStr} • ${active.cashier_name}`;
+        if (btnToggle) {
+          btnToggle.textContent = "Закрыть смену";
+          btnToggle.className = "glass-btn-danger px-5 py-2.5 rounded-2xl font-semibold text-sm btn-press";
+        }
+      } else {
+        hdrStatus.innerHTML = `<span class="inline-block w-1.5 h-1.5 rounded-full bg-red-400 mr-1"></span>Смена закрыта`;
+        if (infoEl) infoEl.textContent = "Смена не открыта. Нажмите кнопку перед началом работы.";
+        if (btnToggle) {
+          btnToggle.textContent = "Открыть смену";
+          btnToggle.className = "glass-btn-primary px-5 py-2.5 rounded-2xl font-semibold text-sm btn-press";
+        }
+      }
+    }
+
+    async function toggleShift() {
+      const active = getActiveShift();
+      const nowIso = new Date().toISOString();
+
+      if (!active) {
+        const newShift = {
+          cashier_name: currentUser.name,
+          opened_at: nowIso,
+          closed_at: null,
+          status: "open"
+        };
+        if (sbClient) {
+          const { error } = await sbClient.from("tea_shifts").insert(newShift);
+          if (error) return showToast("Ошибка открытия смены", true);
+          await dispatchShiftNotification("opened", currentUser.name);
+          await syncAllData(false);
+        } else {
+          newShift.id = Date.now();
+          state.shifts.unshift(newShift);
+          saveLocalData();
+          await dispatchShiftNotification("opened", currentUser.name);
+          loadLocalDemoData();
+          renderAllScreens();
+        }
+        showToast("Смена открыта • Руководитель уведомлён");
+      } else {
+        const openChecks = state.checks.filter(c => c.status === "open");
+        if (openChecks.length > 0) {
+          showToast(`Нельзя закрыть смену: открытых столов (${openChecks.length})`, true);
+          return;
+        }
+
+        // Считаем итоги смены для уведомления Руководителю
+        const shiftChecks = state.checks.filter(c => c.status === "closed" && c.created_at >= active.opened_at);
+        const shiftSum = shiftChecks.reduce((s, c) => s + Number(c.total), 0);
+        const summaryText = `Закрыто чеков: ${shiftChecks.length}, выручка за смену: ${shiftSum.toFixed(0)} ₽.`;
+
+        if (sbClient) {
+          const { error } = await sbClient.from("tea_shifts").update({ status: "closed", closed_at: nowIso }).eq("id", active.id);
+          if (error) return showToast("Ошибка закрытия смены", true);
+          await dispatchShiftNotification("closed", active.cashier_name, summaryText);
+          await syncAllData(false);
+        } else {
+          active.status = "closed";
+          active.closed_at = nowIso;
+          saveLocalData();
+          await dispatchShiftNotification("closed", active.cashier_name, summaryText);
+          loadLocalDemoData();
+          renderAllScreens();
+        }
+        showToast("Смена закрыта • Отчёт отправлен Руководителю");
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // КАССА: ТЕГИ ЧЕКА, ПОЗИЦИИ, СКИДКА/НАЦЕНКА И ОТКРЫТЫЕ СТОЛЫ
+    // -----------------------------------------------------------------------
+    function setCheckTag(tag) {
+      checkTag = tag;
+      ["brew", "cup", "weight"].forEach(t => {
+        const btn = document.getElementById(`tagBtn-${t}`);
+        if (!btn) return;
+        btn.className = t === tag
+          ? "px-3.5 py-2 rounded-xl text-xs font-semibold glass-btn-primary flex items-center gap-1.5 btn-press"
+          : "px-3.5 py-2 rounded-xl text-xs font-semibold glass-btn text-stone-300 flex items-center gap-1.5 btn-press";
+      });
+    }
+
+    function setGrams(g) {
+      document.getElementById("inputGrams").value = g;
+      recalcPreview();
+    }
+
+    function setCheckDiscount(pct) {
+      document.getElementById("checkDiscountInput").value = pct;
+      renderCart();
+    }
+
+    function setCheckMarkup(pct) {
+      document.getElementById("checkMarkupInput").value = pct;
+      renderCart();
+    }
+
+    function renderTeaSelect() {
+      const sel = document.getElementById("selectTea");
+      const prev = sel.value;
+      sel.innerHTML = `<option value="">Выберите сорт чая...</option>` +
+        state.teas.map(t => `<option value="${t.id}">${t.name} (${t.price} ₽/г • ост: ${Number(t.stock).toFixed(0)} г)</option>`).join("");
+      if (prev) sel.value = prev;
+    }
+
+    function setPayMethod(m) {
+      payMethod = m;
+      document.getElementById("btnPayCash").className = m === "cash"
+        ? "py-2 rounded-xl font-semibold text-xs sm:text-sm glass-btn-primary flex items-center justify-center gap-1.5"
+        : "py-2 rounded-xl font-semibold text-xs sm:text-sm text-stone-400 flex items-center justify-center gap-1.5";
+      document.getElementById("btnPayCard").className = m === "card"
+        ? "py-2 rounded-xl font-semibold text-xs sm:text-sm glass-btn-primary flex items-center justify-center gap-1.5"
+        : "py-2 rounded-xl font-semibold text-xs sm:text-sm text-stone-400 flex items-center justify-center gap-1.5";
+      refreshIcons();
+    }
+
+    function recalcPreview() {
+      const box = document.getElementById("liveCalcBox");
+      const teaId = Number(document.getElementById("selectTea").value);
+      const tea = state.teas.find(t => Number(t.id) === teaId);
+      if (!tea) {
+        box.textContent = "Выберите сорт чая для расчёта стоимости";
+        return;
+      }
+      const grams = parseFloat(document.getElementById("inputGrams").value) || 0;
+      if (grams <= 0) {
+        box.textContent = "Укажите вес больше 0 г";
+        return;
+      }
+      const sum = +(grams * Number(tea.price)).toFixed(2);
+      box.innerHTML = `${tea.name}: ${grams} г × ${tea.price} ₽/г = <span class="text-white font-bold">${sum.toFixed(2)} ₽</span>`;
+    }
+
+    function addToCart() {
+      const teaId = Number(document.getElementById("selectTea").value);
+      const tea = state.teas.find(t => Number(t.id) === teaId);
+      if (!tea) return showToast("Сначала выберите сорт чая", true);
+
+      const grams = parseFloat(document.getElementById("inputGrams").value) || 0;
+      if (grams <= 0) return showToast("Введите корректный вес", true);
+
+      const inCartGrams = cart.filter(i => !i.is_fee && Number(i.tea_id) === Number(tea.id)).reduce((s, i) => s + i.grams, 0);
+      if (inCartGrams + grams > Number(tea.stock)) {
+        return showToast(`Не хватает остатка! На складе: ${tea.stock} г`, true);
+      }
+
+      const total = +(grams * Number(tea.price)).toFixed(2);
+      const cost = +(grams * Number(tea.cost)).toFixed(2);
+
+      cart.push({
+        is_fee: false,
+        tea_id: tea.id,
+        tea_name: tea.name,
+        grams,
+        price_per_gram: Number(tea.price),
+        total,
+        cost
+      });
+      renderCart();
+    }
+
+    function removeCartItem(idx) {
+      cart.splice(idx, 1);
+      renderCart();
+    }
+
+    function clearCurrentCheck() {
+      cart = [];
+      editingOpenCheckId = null;
+      document.getElementById("tableNameInput").value = "";
+      document.getElementById("currentCheckTitle").textContent = "Новый чек";
+      document.getElementById("checkDiscountInput").value = 0;
+      document.getElementById("checkMarkupInput").value = 0;
+      document.getElementById("btnDeleteActiveOpenCheck").classList.add("hidden");
+      setCheckTag("brew");
+      renderCart();
+    }
+
+    function startNewTable() {
+      clearCurrentCheck();
+      const num = state.checks.filter(c => c.status === "open").length + 1;
+      document.getElementById("tableNameInput").value = `Стол ${num}`;
+      showToast(`Создан черновик: Стол ${num}`);
+    }
+
+    function calculateCartTotals() {
+      const baseSum = cart.reduce((s, i) => s + Number(i.total), 0);
+      const baseCost = cart.reduce((s, i) => s + Number(i.cost || 0), 0);
+      const discPct = Math.max(0, Math.min(100, parseFloat(document.getElementById("checkDiscountInput").value) || 0));
+      const markupPct = Math.max(0, parseFloat(document.getElementById("checkMarkupInput").value) || 0);
+
+      const discAmt = +(baseSum * (discPct / 100)).toFixed(2);
+      const markupAmt = +(baseSum * (markupPct / 100)).toFixed(2);
+      const finalTotal = Math.max(0, +(baseSum - discAmt + markupAmt).toFixed(2));
+      const profit = +(finalTotal - baseCost).toFixed(2);
+
+      return { baseSum, baseCost, discPct, discAmt, markupPct, markupAmt, finalTotal, profit };
+    }
+
+    function renderCart() {
+      const list = document.getElementById("cartItemsList");
+      const totalEl = document.getElementById("cartTotalLabel");
+      const breakdownEl = document.getElementById("cartSummaryBreakdown");
+
+      if (cart.length === 0) {
+        list.innerHTML = `<div class="text-sm text-stone-500 text-center py-8">Позиции в чеке отсутствуют</div>`;
+        totalEl.textContent = "0.00 ₽";
+        breakdownEl.innerHTML = `<span>Сумма позиций: 0 ₽</span><span></span>`;
+        return;
+      }
+
+      list.innerHTML = cart.map((item, idx) => {
+        const subText = item.is_fee
+          ? "Доплата за чайное место / пролив"
+          : `${item.grams} г × ${item.price_per_gram} ₽/г`;
+        return `
+          <div class="flex items-center justify-between glass-card-inner p-3 rounded-2xl">
+            <div>
+              <div class="font-semibold text-sm text-white flex items-center gap-1.5">
+                ${item.is_fee ? `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>` : ""}
+                <span>${item.tea_name}</span>
+              </div>
+              <div class="text-xs text-stone-400 mt-0.5">${subText}</div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="font-bold text-sm text-white">${Number(item.total).toFixed(0)} ₽</span>
+              <button onclick="removeCartItem(${idx})" class="text-red-400/80 hover:text-red-300 p-1">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const calc = calculateCartTotals();
+      let mods = [];
+      if (calc.discPct > 0) mods.push(`-${calc.discAmt.toFixed(0)} ₽ (${calc.discPct}%)`);
+      if (calc.markupPct > 0) mods.push(`+${calc.markupAmt.toFixed(0)} ₽ (+${calc.markupPct}%)`);
+
+      breakdownEl.innerHTML = `
+        <span>Позиции: ${calc.baseSum.toFixed(0)} ₽</span>
+        <span class="text-amber-300 font-medium">${mods.join(" • ")}</span>
+      `;
+      totalEl.textContent = `${calc.finalTotal.toFixed(2)} ₽`;
+      refreshIcons();
+    }
+
+    async function saveAsOpenCheck() {
+      if (cart.length === 0) return showToast("Добавьте хотя бы одну позицию", true);
+      const tableName = document.getElementById("tableNameInput").value.trim() || `Стол ${state.checks.filter(c => c.status === "open").length + 1}`;
+      const calc = calculateCartTotals();
+      const nowIso = new Date().toISOString();
+      const dayStr = nowIso.slice(0, 10);
+
+      const meta = {
+        tag: checkTag,
+        discount_pct: calc.discPct,
+        markup_pct: calc.markupPct
+      };
+
+      const payload = {
+        created_at: nowIso,
+        day: dayStr,
+        status: "open",
+        table_name: tableName,
+        cashier_name: currentUser.name,
+        pay_method: payMethod,
+        total: calc.finalTotal,
+        cost: calc.baseCost,
+        profit: calc.profit,
+        items: cart.map((item, i) => i === 0 ? { ...item, _meta: meta } : item)
+      };
+
+      if (sbClient) {
+        if (editingOpenCheckId) {
+          const { error } = await sbClient.from("tea_checks").update(payload).eq("id", editingOpenCheckId);
+          if (error) return showToast("Ошибка обновления стола", true);
+        } else {
+          const { error } = await sbClient.from("tea_checks").insert(payload);
+          if (error) return showToast("Ошибка сохранения стола", true);
+        }
+        await syncAllData(false);
+      } else {
+        if (editingOpenCheckId) {
+          const idx = state.checks.findIndex(c => String(c.id) === String(editingOpenCheckId));
+          if (idx !== -1) state.checks[idx] = { ...state.checks[idx], ...payload };
+        } else {
+          payload.id = Date.now();
+          state.checks.unshift(payload);
+        }
+        saveLocalData();
+        renderAllScreens();
+      }
+
+      clearCurrentCheck();
+      showToast(`Стол «${tableName}» сохранён как открытый`);
+    }
+
+    function loadOpenCheckToCart(checkId) {
+      const chk = state.checks.find(c => String(c.id) === String(checkId));
+      if (!chk) return;
+      editingOpenCheckId = chk.id;
+      cart = JSON.parse(JSON.stringify(chk.items || []));
+
+      const meta = (cart[0] && cart[0]._meta) ? cart[0]._meta : {};
+      setCheckTag(meta.tag || "brew");
+      document.getElementById("checkDiscountInput").value = meta.discount_pct || 0;
+      document.getElementById("checkMarkupInput").value = meta.markup_pct || 0;
+
+      document.getElementById("tableNameInput").value = chk.table_name || "";
+      document.getElementById("currentCheckTitle").textContent = chk.table_name || "Чек";
+      document.getElementById("btnDeleteActiveOpenCheck").classList.remove("hidden");
+      renderCart();
+      showToast(`Загружен: ${chk.table_name}`);
+    }
+
+    function renderOpenTables() {
+      const openList = state.checks.filter(c => c.status === "open");
+      document.getElementById("openTablesCount").textContent = openList.length;
+      const container = document.getElementById("openTablesList");
+
+      if (openList.length === 0) {
+        container.innerHTML = `<div class="text-xs text-stone-500 py-2">Нет открытых столов. Соберите заказ ниже и нажмите «Оставить открытым» или «Закрыть чек».</div>`;
+        return;
+      }
+
+      container.innerHTML = openList.map(chk => {
+        const timeStr = new Date(chk.created_at).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+        const meta = (chk.items && chk.items[0] && chk.items[0]._meta) ? chk.items[0]._meta : {};
+        const tagLabel = TAG_LABELS[meta.tag] || "Пролив";
+        const isSelected = String(editingOpenCheckId) === String(chk.id);
+
+        return `
+          <div class="shrink-0 ${isSelected ? "bg-amber-500/25 border-amber-400" : "bg-amber-500/10 hover:bg-amber-500/20 border-amber-400/25"} border rounded-2xl p-3.5 min-w-[185px] transition flex flex-col justify-between gap-2">
+            <button onclick="loadOpenCheckToCart('${chk.id}')" class="text-left w-full">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-sm text-amber-200">${chk.table_name || "Стол"}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-black/40 text-amber-300 border border-amber-400/20">${tagLabel}</span>
+              </div>
+              <div class="text-sm text-white font-bold mt-1.5">${Number(chk.total).toFixed(0)} ₽ <span class="text-xs text-stone-400 font-normal">• ${timeStr}</span></div>
+            </button>
+            <div class="flex justify-between items-center pt-1 border-t border-white/10">
+              <button onclick="loadOpenCheckToCart('${chk.id}')" class="text-[11px] text-amber-300 font-medium">Открыть</button>
+              <button onclick="moveCheckToTrash('${chk.id}')" class="text-[11px] text-red-400 hover:text-red-300 flex items-center gap-1">
+                <i data-lucide="trash-2" class="w-3 h-3"></i>
+                <span>В корзину</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      refreshIcons();
+    }
+
+    async function closeCurrentCheck() {
+      if (cart.length === 0) return showToast("Чек пуст", true);
+      if (!getActiveShift()) {
+        return showToast("Сначала откройте смену вверху экрана", true);
+      }
+
+      const tableName = document.getElementById("tableNameInput").value.trim() || "Быстрый чек";
+      const calc = calculateCartTotals();
+      const nowIso = new Date().toISOString();
+      const dayStr = nowIso.slice(0, 10);
+
+      const meta = {
+        tag: checkTag,
+        discount_pct: calc.discPct,
+        markup_pct: calc.markupPct
+      };
+
+      const checkPayload = {
+        created_at: nowIso,
+        day: dayStr,
+        status: "closed",
+        table_name: tableName,
+        cashier_name: currentUser.name,
+        pay_method: payMethod,
+        total: calc.finalTotal,
+        cost: calc.baseCost,
+        profit: calc.profit,
+        items: cart.map((item, i) => i === 0 ? { ...item, _meta: meta } : item)
+      };
+
+      const opPayload = {
+        created_at: nowIso,
+        day: dayStr,
+        type: payMethod === "cash" ? "sale_cash" : "sale_card",
+        amount: calc.finalTotal,
+        comment: `${tableName} [${TAG_LABELS[checkTag]}] (${currentUser.name})`
+      };
+
+      if (sbClient) {
+        if (editingOpenCheckId) {
+          await sbClient.from("tea_checks").update(checkPayload).eq("id", editingOpenCheckId);
+        } else {
+          await sbClient.from("tea_checks").insert(checkPayload);
+        }
+        await sbClient.from("tea_cash_ops").insert(opPayload);
+
+        for (const item of cart) {
+          if (item.is_fee || !item.tea_id) continue;
+          const tea = state.teas.find(t => Number(t.id) === Number(item.tea_id));
+          if (tea) {
+            const newStock = Math.max(0, +(Number(tea.stock) - item.grams).toFixed(2));
+            await sbClient.from("tea_teas").update({ stock: newStock }).eq("id", tea.id);
+          }
+        }
+        await syncAllData(false);
+      } else {
+        if (editingOpenCheckId) {
+          const idx = state.checks.findIndex(c => String(c.id) === String(editingOpenCheckId));
+          if (idx !== -1) state.checks[idx] = { ...state.checks[idx], ...checkPayload };
+        } else {
+          checkPayload.id = Date.now();
+          state.checks.unshift(checkPayload);
+        }
+        opPayload.id = Date.now() + 1;
+        state.cashOps.unshift(opPayload);
+
+        for (const item of cart) {
+          if (item.is_fee || !item.tea_id) continue;
+          const tea = state.teas.find(t => Number(t.id) === Number(item.tea_id));
+          if (tea) tea.stock = Math.max(0, +(Number(tea.stock) - item.grams).toFixed(2));
+        }
+        saveLocalData();
+        renderAllScreens();
+      }
+
+      clearCurrentCheck();
+      showToast(`Чек закрыт на ${calc.finalTotal.toFixed(0)} ₽`);
+    }
+
+    function renderTodayClosedChecks() {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const closed = state.checks.filter(c => c.status === "closed" && c.day === todayStr);
+      const box = document.getElementById("todayClosedChecksList");
+
+      if (closed.length === 0) {
+        box.innerHTML = `<div class="text-xs text-stone-500">Сегодня закрытых чеков ещё нет.</div>`;
+        return;
+      }
+
+      box.innerHTML = closed.map(chk => {
+        const timeStr = new Date(chk.created_at).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+        const payStr = chk.pay_method === "cash" ? "Наличные" : "Карта";
+        const meta = (chk.items && chk.items[0] && chk.items[0]._meta) ? chk.items[0]._meta : {};
+        const tagLabel = TAG_LABELS[meta.tag] || "Пролив";
+        const itemsDesc = (chk.items || []).map(i => i.is_fee ? `${i.tea_name}` : `${i.tea_name} (${i.grams} г)`).join(", ");
+
+        return `
+          <div class="p-3.5 rounded-2xl glass-card-inner flex justify-between items-center gap-3">
+            <div class="min-w-0">
+              <div class="font-semibold text-sm text-white flex flex-wrap items-center gap-1.5">
+                <span>${chk.table_name || "Чек"}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/20">${tagLabel}</span>
+                <span class="text-xs font-normal text-stone-400">• ${timeStr} • ${payStr}</span>
+              </div>
+              <div class="text-xs text-stone-400 mt-1 truncate">${itemsDesc}</div>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <div class="text-right">
+                <div class="font-bold text-sm text-white">${Number(chk.total).toFixed(0)} ₽</div>
+                <div class="text-[11px] text-amber-300 font-medium">+${Number(chk.profit).toFixed(0)} ₽</div>
+              </div>
+              <button onclick="moveCheckToTrash('${chk.id}')" title="Удалить чек в корзину" class="p-2 glass-btn rounded-xl text-stone-400 hover:text-red-400 btn-press">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      refreshIcons();
+    }
+
+    // -----------------------------------------------------------------------
+    // КОРЗИНА УДАЛЁННЫХ ЧЕКОВ
+    // -----------------------------------------------------------------------
+    function updateTrashBadge() {
+      const trashed = state.checks.filter(c => c.status && c.status.startsWith("deleted_"));
+      const badge = document.getElementById("trashBadgeCount");
+      if (!badge) return;
+      if (trashed.length > 0) {
+        badge.textContent = trashed.length;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    function deleteLoadedOpenCheck() {
+      if (!editingOpenCheckId) return;
+      moveCheckToTrash(editingOpenCheckId);
+    }
+
+    async function moveCheckToTrash(checkId) {
+      const chk = state.checks.find(c => String(c.id) === String(checkId));
+      if (!chk) return;
+
+      const prevStatus = chk.status;
+      const newStatus = `deleted_${prevStatus}`;
+
+      if (prevStatus === "closed") {
+        const nowIso = new Date().toISOString();
+        const refundOp = {
+          created_at: nowIso,
+          day: nowIso.slice(0, 10),
+          type: chk.pay_method === "cash" ? "collection" : "refund_card",
+          amount: Number(chk.total),
+          comment: `Возврат / удаление чека: ${chk.table_name || "Чек"}`
+        };
+
+        if (sbClient) {
+          await sbClient.from("tea_checks").update({ status: newStatus }).eq("id", chk.id);
+          await sbClient.from("tea_cash_ops").insert(refundOp);
+          for (const item of (chk.items || [])) {
+            if (item.is_fee || !item.tea_id) continue;
+            const tea = state.teas.find(t => Number(t.id) === Number(item.tea_id));
+            if (tea) {
+              const restoredStock = +(Number(tea.stock) + Number(item.grams)).toFixed(2);
+              await sbClient.from("tea_teas").update({ stock: restoredStock }).eq("id", tea.id);
+            }
+          }
+          await syncAllData(false);
+        } else {
+          chk.status = newStatus;
+          refundOp.id = Date.now();
+          state.cashOps.unshift(refundOp);
+          for (const item of (chk.items || [])) {
+            if (item.is_fee || !item.tea_id) continue;
+            const tea = state.teas.find(t => Number(t.id) === Number(item.tea_id));
+            if (tea) tea.stock = +(Number(tea.stock) + Number(item.grams)).toFixed(2);
+          }
+          saveLocalData();
+          renderAllScreens();
+        }
+      } else {
+        if (sbClient) {
+          await sbClient.from("tea_checks").update({ status: newStatus }).eq("id", chk.id);
+          await syncAllData(false);
+        } else {
+          chk.status = newStatus;
+          saveLocalData();
+          renderAllScreens();
+        }
+      }
+
+      if (String(editingOpenCheckId) === String(checkId)) {
+        clearCurrentCheck();
+      }
+      showToast("Чек перемещён в корзину");
+    }
+
+    async function restoreCheckFromTrash(checkId) {
+      const chk = state.checks.find(c => String(c.id) === String(checkId));
+      if (!chk) return;
+
+      const targetStatus = chk.status === "deleted_closed" ? "closed" : "open";
+
+      if (targetStatus === "closed") {
+        const nowIso = new Date().toISOString();
+        const restoreOp = {
+          created_at: nowIso,
+          day: nowIso.slice(0, 10),
+          type: chk.pay_method === "cash" ? "sale_cash" : "sale_card",
+          amount: Number(chk.total),
+          comment: `Восстановлен чек: ${chk.table_name || "Чек"}`
+        };
+
+        if (sbClient) {
+          await sbClient.from("tea_checks").update({ status: "closed" }).eq("id", chk.id);
+          await sbClient.from("tea_cash_ops").insert(restoreOp);
+          for (const item of (chk.items || [])) {
+            if (item.is_fee || !item.tea_id) continue;
+            const tea = state.teas.find(t => Number(t.id) === Number(item.tea_id));
+            if (tea) {
+              const newStock = Math.max(0, +(Number(tea.stock) - Number(item.grams)).toFixed(2));
+              await sbClient.from("tea_teas").update({ stock: newStock }).eq("id", tea.id);
+            }
+          }
+          await syncAllData(false);
+        } else {
+          chk.status = "closed";
+          restoreOp.id = Date.now();
+          state.cashOps.unshift(restoreOp);
+          for (const item of (chk.items || [])) {
+            if (item.is_fee || !item.tea_id) continue;
+            const tea = state.teas.find(t => Number(t.id) === Number(item.tea_id));
+            if (tea) tea.stock = Math.max(0, +(Number(tea.stock) - Number(item.grams)).toFixed(2));
+          }
+          saveLocalData();
+          renderAllScreens();
+        }
+      } else {
+        if (sbClient) {
+          await sbClient.from("tea_checks").update({ status: "open" }).eq("id", chk.id);
+          await syncAllData(false);
+        } else {
+          chk.status = "open";
+          saveLocalData();
+          renderAllScreens();
+        }
+      }
+
+      renderTrashModalList();
+      showToast("Чек успешно восстановлен");
+    }
+
+    function openTrashModal() {
+      renderTrashModalList();
+      document.getElementById("trashModal").classList.remove("hidden");
+      refreshIcons();
+    }
+
+    function closeTrashModal() {
+      document.getElementById("trashModal").classList.add("hidden");
+    }
+
+    function renderTrashModalList() {
+      const trashed = state.checks.filter(c => c.status && c.status.startsWith("deleted_"));
+      const box = document.getElementById("trashChecksList");
+
+      if (trashed.length === 0) {
+        box.innerHTML = `<div class="text-sm text-stone-500 text-center py-8">Корзина пуста</div>`;
+        return;
+      }
+
+      box.innerHTML = trashed.map(chk => {
+        const wasClosed = chk.status === "deleted_closed";
+        const timeStr = new Date(chk.created_at).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+        const itemsDesc = (chk.items || []).map(i => i.is_fee ? i.tea_name : `${i.tea_name} (${i.grams} г)`).join(", ");
+
+        return `
+          <div class="p-3.5 rounded-2xl glass-card-inner flex justify-between items-center gap-3">
+            <div class="min-w-0">
+              <div class="font-semibold text-sm text-white flex items-center gap-2">
+                <span>${chk.table_name || "Чек"}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full ${wasClosed ? "bg-emerald-500/15 text-emerald-300" : "bg-amber-500/15 text-amber-300"}">
+                  ${wasClosed ? "Был закрыт" : "Был открыт"}
+                </span>
+              </div>
+              <div class="text-xs text-stone-400 mt-0.5">${timeStr} • ${Number(chk.total).toFixed(0)} ₽</div>
+              <div class="text-[11px] text-stone-500 truncate mt-0.5">${itemsDesc}</div>
+            </div>
+            <button onclick="restoreCheckFromTrash('${chk.id}')" class="glass-btn-primary px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 shrink-0 btn-press">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>Восстановить</span>
+            </button>
+          </div>
+        `;
+      }).join("");
+      refreshIcons();
+    }
+
+    function emptyTrash() {
+      const trashed = state.checks.filter(c => c.status && c.status.startsWith("deleted_"));
+      if (trashed.length === 0) return;
+      openConfirmModal(
+        "Очистить корзину?",
+        "Удалённые чеки будут стёрты без возможности восстановления.",
+        async () => {
+          if (sbClient) {
+            for (const c of trashed) {
+              await sbClient.from("tea_checks").delete().eq("id", c.id);
+            }
+            await syncAllData(false);
+          } else {
+            state.checks = state.checks.filter(c => !c.status || !c.status.startsWith("deleted_"));
+            saveLocalData();
+            renderAllScreens();
+          }
+          renderTrashModalList();
+          showToast("Корзина очищена");
+        }
+      );
+    }
+
+    // -----------------------------------------------------------------------
+    // СКЛАД ЧАЯ
+    // -----------------------------------------------------------------------
+    function renderTeasStock() {
+      const box = document.getElementById("teasStockList");
+      box.innerHTML = state.teas.map(t => {
+        const low = Number(t.stock) < 50;
+        return `
+          <div class="p-3.5 rounded-2xl glass-card-inner ${low ? "border-red-400/35 bg-red-500/10" : ""} flex justify-between items-center gap-2">
+            <div>
+              <div class="font-semibold text-sm text-white">${t.name}</div>
+              <div class="text-xs text-stone-400 mt-0.5">Закупка: ${t.cost} ₽/г • Продажа: <span class="text-white font-semibold">${t.price} ₽/г</span> • Остаток: <span class="${low ? "text-red-400 font-bold" : "text-amber-300 font-semibold"}">${Number(t.stock).toFixed(1)} г</span></div>
+            </div>
+            <div class="flex gap-1.5">
+              <button onclick="editTea('${t.id}')" class="p-2 glass-btn rounded-xl text-stone-300 hover:text-white btn-press" title="Редактировать">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
+              </button>
+              <button onclick="deleteTea('${t.id}', '${t.name.replace(/'/g, "")}')" class="p-2 glass-btn rounded-xl text-red-400 hover:text-red-300 btn-press" title="Удалить">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      refreshIcons();
+    }
+
+    function editTea(id) {
+      const t = state.teas.find(x => String(x.id) === String(id));
+      if (!t) return;
+      editingTeaId = t.id;
+      document.getElementById("teaFormHeading").textContent = `Редактирование: ${t.name}`;
+      document.getElementById("teaNameIn").value = t.name;
+      document.getElementById("teaCostIn").value = t.cost;
+      document.getElementById("teaPriceIn").value = t.price;
+      document.getElementById("teaStockIn").value = t.stock;
+    }
+
+    function resetTeaForm() {
+      editingTeaId = null;
+      document.getElementById("teaFormHeading").textContent = "Добавить или изменить сорт чая";
+      document.getElementById("teaNameIn").value = "";
+      document.getElementById("teaCostIn").value = "";
+      document.getElementById("teaPriceIn").value = "";
+      document.getElementById("teaStockIn").value = "";
+    }
+
+    async function saveTea() {
+      const name = document.getElementById("teaNameIn").value.trim();
+      const cost = parseFloat(document.getElementById("teaCostIn").value);
+      const price = parseFloat(document.getElementById("teaPriceIn").value);
+      const stock = parseFloat(document.getElementById("teaStockIn").value);
+
+      if (!name || isNaN(cost) || isNaN(price) || isNaN(stock)) {
+        return showToast("Заполните все поля сорта корректными числами", true);
+      }
+
+      const payload = { name, cost, price, stock };
+      if (sbClient) {
+        if (editingTeaId) {
+          await sbClient.from("tea_teas").update(payload).eq("id", editingTeaId);
+        } else {
+          await sbClient.from("tea_teas").insert(payload);
+        }
+        await syncAllData(false);
+      } else {
+        if (editingTeaId) {
+          const idx = state.teas.findIndex(t => String(t.id) === String(editingTeaId));
+          if (idx !== -1) state.teas[idx] = { ...state.teas[idx], ...payload };
+        } else {
+          payload.id = Date.now();
+          state.teas.push(payload);
+        }
+        saveLocalData();
+        renderAllScreens();
+      }
+      resetTeaForm();
+      showToast("Сорт чая сохранён");
+    }
+
+    function deleteTea(id, name) {
+      openConfirmModal(
+        "Удаление сорта",
+        `Вы действительно хотите удалить «${name || "выбранный сорт"}» со склада?`,
+        async () => {
+          if (sbClient) {
+            await sbClient.from("tea_teas").delete().eq("id", id);
+            await syncAllData(false);
+          } else {
+            state.teas = state.teas.filter(t => String(t.id) !== String(id));
+            saveLocalData();
+            renderAllScreens();
+          }
+          showToast("Сорт удалён");
+        }
+      );
+    }
+
+    // -----------------------------------------------------------------------
+    // ВКЛАДКА РУКОВОДИТЕЛЯ: СМЕНЫ И НЕЗАКРЫТЫЕ ЧЕКИ
+    // -----------------------------------------------------------------------
+    function renderBossShiftsTab() {
+      const active = getActiveShift();
+      const activeCard = document.getElementById("bossActiveShiftCard");
+
+      if (active) {
+        const openedTime = new Date(active.opened_at).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+        const shiftChecks = state.checks.filter(c => c.status === "closed" && c.created_at >= active.opened_at);
+        const shiftSum = shiftChecks.reduce((s, c) => s + Number(c.total), 0);
+
+        activeCard.innerHTML = `
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <div class="text-amber-300 font-bold text-base flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <span>На смене: ${active.cashier_name}</span>
+              </div>
+              <div class="text-xs text-stone-400 mt-1">Открыта: ${openedTime}</div>
+            </div>
+            <div class="text-right">
+              <div class="text-xl font-extrabold text-white">${shiftSum.toFixed(0)} ₽</div>
+              <div class="text-xs text-stone-400">Закрыто чеков: ${shiftChecks.length}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        activeCard.innerHTML = `<div class="text-red-400 font-medium flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-red-400"></span><span>Сейчас ни один кассир не открыл смену.</span></div>`;
+      }
+
+      const openChecks = state.checks.filter(c => c.status === "open");
+      document.getElementById("bossOpenChecksBadge").textContent = `${openChecks.length} чеков`;
+      const openBox = document.getElementById("bossOpenChecksList");
+
+      if (openChecks.length === 0) {
+        openBox.innerHTML = `<div class="text-xs text-stone-500">Все столы закрыты, незакрытых чеков нет.</div>`;
+      } else {
+        openBox.innerHTML = openChecks.map(chk => {
+          const tStr = new Date(chk.created_at).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+          const meta = (chk.items && chk.items[0] && chk.items[0]._meta) ? chk.items[0]._meta : {};
+          const tagLabel = TAG_LABELS[meta.tag] || "Пролив";
+          const itemsStr = (chk.items || []).map(i => i.is_fee ? i.tea_name : `${i.tea_name} (${i.grams} г)`).join(", ");
+          return `
+            <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/25 flex justify-between items-center gap-2">
+              <div>
+                <div class="font-bold text-sm text-amber-300 flex items-center gap-2">
+                  <span>${chk.table_name || "Стол"}</span>
+                  <span class="text-[10px] px-2 py-0.5 rounded-full bg-black/40 text-amber-200">${tagLabel}</span>
+                  <span class="text-xs font-normal text-stone-400">(с ${tStr} • ${chk.cashier_name || ""})</span>
+                </div>
+                <div class="text-xs text-stone-400 mt-1">${itemsStr}</div>
+              </div>
+              <div class="font-extrabold text-base text-white shrink-0">${Number(chk.total).toFixed(0)} ₽</div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const histBox = document.getElementById("bossShiftsHistoryList");
+      if (state.shifts.length === 0) {
+        histBox.innerHTML = `<div class="text-xs text-stone-500">История смен пока пуста.</div>`;
+      } else {
+        histBox.innerHTML = state.shifts.slice(0, 15).map(s => {
+          const start = new Date(s.opened_at).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+          const end = s.closed_at ? new Date(s.closed_at).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) : "идёт сейчас";
+          return `
+            <div class="p-3.5 rounded-2xl glass-card-inner flex justify-between items-center text-sm">
+              <div>
+                <span class="font-semibold text-white">${s.cashier_name}</span>
+                <span class="text-xs text-stone-400 block mt-0.5">${start} — ${end}</span>
+              </div>
+              <span class="text-xs font-semibold px-3 py-1 rounded-full ${s.status === "open" ? "bg-emerald-500/15 text-emerald-300 border border-emerald-400/25" : "bg-white/5 text-stone-400"}">
+                ${s.status === "open" ? "Активна" : "Закрыта"}
+              </span>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // ВКЛАДКА РУКОВОДИТЕЛЯ: ДЕНЬГИ И КАССОВЫЕ ОПЕРАЦИИ
+    // -----------------------------------------------------------------------
+    function setCashOpType(t) {
+      cashOpType = t;
+      document.getElementById("btnOpDeposit").className = t === "deposit"
+        ? "py-2.5 rounded-xl font-semibold text-xs sm:text-sm glass-btn-primary"
+        : "py-2.5 rounded-xl font-semibold text-xs sm:text-sm text-stone-400";
+      document.getElementById("btnOpCollection").className = t === "collection"
+        ? "py-2.5 rounded-xl font-semibold text-xs sm:text-sm glass-btn-danger"
+        : "py-2.5 rounded-xl font-semibold text-xs sm:text-sm text-stone-400";
+    }
+
+    function calcBalances() {
+      let cash = 0, card = 0;
+      for (const op of state.cashOps) {
+        const amt = Number(op.amount) || 0;
+        if (op.type === "sale_cash" || op.type === "deposit") cash += amt;
+        if (op.type === "collection") cash -= amt;
+        if (op.type === "sale_card") card += amt;
+        if (op.type === "refund_card") card -= amt;
+      }
+      return { cash: +cash.toFixed(2), card: +card.toFixed(2), total: +(cash + card).toFixed(2) };
+    }
+
+    function renderMoneyTab() {
+      const { cash, card, total } = calcBalances();
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const todayRev = state.checks
+        .filter(c => c.status === "closed" && c.day === todayStr)
+        .reduce((s, c) => s + Number(c.total), 0);
+
+      document.getElementById("moneyCashVal").textContent = `${cash.toFixed(0)} ₽`;
+      document.getElementById("moneyCardVal").textContent = `${card.toFixed(0)} ₽`;
+      document.getElementById("moneyTotalVal").textContent = `${total.toFixed(0)} ₽`;
+      document.getElementById("moneyTodayRevVal").textContent = `${todayRev.toFixed(0)} ₽`;
+
+      const typeMap = {
+        sale_cash: "Продажа (наличные)",
+        sale_card: "Продажа (карта)",
+        deposit: "Внесение в кассу",
+        collection: "Инкассация / возврат",
+        refund_card: "Возврат (карта)"
+      };
+
+      const opsBox = document.getElementById("cashOpsList");
+      opsBox.innerHTML = state.cashOps.slice(0, 25).map(op => {
+        const isMinus = op.type === "collection" || op.type === "refund_card";
+        const timeStr = new Date(op.created_at).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+        return `
+          <div class="p-3.5 rounded-2xl glass-card-inner flex justify-between items-center">
+            <div>
+              <div class="font-semibold text-sm text-white">${typeMap[op.type] || op.type}</div>
+              <div class="text-xs text-stone-400 mt-0.5">${timeStr} • ${op.comment || "Без комментария"}</div>
+            </div>
+            <div class="font-bold text-sm ${isMinus ? "text-red-400" : "text-emerald-400"}">
+              ${isMinus ? "-" : "+"}${Number(op.amount).toFixed(0)} ₽
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function executeCashOp() {
+      const amount = parseFloat(document.getElementById("opAmountIn").value);
+      const comment = document.getElementById("opCommentIn").value.trim();
+      if (isNaN(amount) || amount <= 0) return showToast("Введите корректную сумму", true);
+
+      if (cashOpType === "collection") {
+        const { cash } = calcBalances();
+        if (amount > cash) return showToast(`В кассе только ${cash.toFixed(0)} ₽ наличными`, true);
+      }
+
+      const nowIso = new Date().toISOString();
+      const payload = {
+        created_at: nowIso,
+        day: nowIso.slice(0, 10),
+        type: cashOpType,
+        amount,
+        comment: comment || currentUser.name
+      };
+
+      if (sbClient) {
+        const { error } = await sbClient.from("tea_cash_ops").insert(payload);
+        if (error) return showToast("Ошибка записи операции", true);
+        await syncAllData(false);
+      } else {
+        payload.id = Date.now();
+        state.cashOps.unshift(payload);
+        saveLocalData();
+        renderAllScreens();
+      }
+
+      document.getElementById("opAmountIn").value = "";
+      document.getElementById("opCommentIn").value = "";
+      showToast("Операция проведена");
+    }
+
+    // -----------------------------------------------------------------------
+    // ВКЛАДКА РУКОВОДИТЕЛЯ: ОТЧЁТЫ И ГРАФИК
+    // -----------------------------------------------------------------------
+    function renderBossDashboard() {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const closedChecks = state.checks.filter(c => c.status === "closed");
+      const todayClosed = closedChecks.filter(c => c.day === todayStr);
+
+      const tRev = todayClosed.reduce((s, c) => s + Number(c.total), 0);
+      const tPrf = todayClosed.reduce((s, c) => s + Number(c.profit), 0);
+      const avg = todayClosed.length ? tRev / todayClosed.length : 0;
+
+      document.getElementById("bossTodayRev").textContent = `${tRev.toFixed(2)} ₽`;
+      document.getElementById("bossTodaySub").textContent =
+        `Прибыль: ${tPrf.toFixed(0)} ₽ • Закрытых чеков: ${todayClosed.length} • Ср. чек: ${avg.toFixed(0)} ₽`;
+
+      const tagStats = { brew: 0, cup: 0, weight: 0 };
+      for (const chk of closedChecks) {
+        const meta = (chk.items && chk.items[0] && chk.items[0]._meta) ? chk.items[0]._meta : {};
+        const tag = meta.tag || "brew";
+        tagStats[tag] = (tagStats[tag] || 0) + Number(chk.total);
+      }
+      document.getElementById("bossTagStats").innerHTML = ["brew", "cup", "weight"].map(t => `
+        <div class="glass-panel p-3.5 rounded-2xl">
+          <div class="text-[11px] text-stone-400">${TAG_LABELS[t]}</div>
+          <div class="text-base sm:text-lg font-extrabold text-white mt-1">${tagStats[t].toFixed(0)} ₽</div>
+        </div>
+      `).join("");
+
+      const days = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const dStr = d.toISOString().slice(0, 10);
+        const lbl = d.toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit" });
+        const sum = closedChecks.filter(c => c.day === dStr).reduce((s, c) => s + Number(c.total), 0);
+        days.push({ lbl, sum });
+      }
+      const maxVal = Math.max(...days.map(x => x.sum), 100);
+      document.getElementById("bossChartBars").innerHTML = days.map(d => {
+        const hPct = Math.max(8, Math.round((d.sum / maxVal) * 100));
+        return `
+          <div class="flex-1 flex flex-col items-center h-full justify-end">
+            <div class="text-[10px] font-semibold text-amber-300 mb-1.5">${d.sum > 0 ? d.sum.toFixed(0) : ""}</div>
+            <div style="height: ${hPct}%" class="w-full max-w-[36px] bg-gradient-to-t from-amber-700/85 to-amber-400/90 border border-amber-200/35 rounded-t-xl shadow-[0_0_15px_rgba(217,119,6,0.25)] transition-all"></div>
+            <div class="text-[10px] text-stone-400 mt-2 font-medium">${d.lbl}</div>
+          </div>
+        `;
+      }).join("");
+
+      const teaProfits = {};
+      for (const chk of closedChecks) {
+        for (const it of (chk.items || [])) {
+          if (it.is_fee) continue;
+          const p = Number(it.total) - Number(it.cost || 0);
+          teaProfits[it.tea_name] = (teaProfits[it.tea_name] || 0) + p;
+        }
+      }
+      const sortedTeas = Object.entries(teaProfits).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      document.getElementById("bossTopTeas").innerHTML = sortedTeas.length
+        ? sortedTeas.map(([name, prf], idx) => `<div class="flex justify-between items-center py-1.5 border-b border-white/5 last:border-0"><span class="text-stone-200">${idx + 1}. ${name}</span><span class="font-bold text-amber-300">+${prf.toFixed(0)} ₽</span></div>`).join("")
+        : `<div class="text-stone-500 text-xs">Пока нет продаж</div>`;
+
+      document.getElementById("bossStockAlerts").innerHTML = state.teas.map(t => {
+        const s = Number(t.stock);
+        const badge = s <= 0 ? `<span class="text-red-300 font-bold text-xs bg-red-500/20 px-2 py-0.5 rounded-full">НЕТ (0 г)</span>`
+          : s < 50 ? `<span class="text-amber-300 font-bold text-xs bg-amber-500/20 px-2 py-0.5 rounded-full">МАЛО (${s.toFixed(0)} г)</span>`
+          : `<span class="text-amber-200 font-semibold text-xs">${s.toFixed(0)} г</span>`;
+        return `<div class="flex justify-between items-center py-1.5 border-b border-white/5 last:border-0"><span class="text-stone-200">${t.name}</span>${badge}</div>`;
+      }).join("");
+
+      const bossChecksBox = document.getElementById("bossTodayChecks");
+      bossChecksBox.innerHTML = todayClosed.length
+        ? todayClosed.map(chk => {
+            const tStr = new Date(chk.created_at).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+            const meta = (chk.items && chk.items[0] && chk.items[0]._meta) ? chk.items[0]._meta : {};
+            const tagLabel = TAG_LABELS[meta.tag] || "Пролив";
+            return `
+              <div class="p-3.5 rounded-2xl glass-card-inner flex justify-between items-center text-sm">
+                <div>
+                  <span class="font-semibold text-white">${chk.table_name || "Чек"}</span>
+                  <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 ml-1.5">${tagLabel}</span>
+                  <span class="text-xs text-stone-400 ml-1">(${tStr} • ${chk.cashier_name || ""})</span>
+                </div>
+                <div class="font-bold text-white">${Number(chk.total).toFixed(0)} ₽ <span class="text-xs text-amber-300 font-medium">(+${Number(chk.profit).toFixed(0)} ₽)</span></div>
+              </div>
+            `;
+          }).join("")
+        : `<div class="text-xs text-stone-500">Сегодня закрытых чеков пока нет.</div>`;
+    }
+
+    initCloud();
+  </script>
+</body>
+</html>
+```
